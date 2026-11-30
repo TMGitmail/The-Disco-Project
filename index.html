@@ -174,15 +174,18 @@
       <div id="pb-pv"></div></details>
   </section>
   <section id="music">
-    <div class="card" id="muPicks" style="display:none"></div>
     <div class="card">
-      <div class="mu-drop" id="muDrop" tabindex="0" role="button">Drop songs here, or tap to choose them<small>mp3, m4a, wav and more. Covers and lyrics are found for you.</small></div>
-      <input type="file" id="muF" accept="audio/*,.mp3,.m4a,.flac,.ogg,.opus" multiple hidden>
-      <div class="row mu-link"><input type="url" id="muLink" placeholder="…or paste a Spotify or YouTube link" autocomplete="off" style="flex:1 1 240px"><button class="g" id="muLinkGo">Add link</button></div>
+      <details class="mu-add" id="muAdd"><summary>＋ Add songs</summary>
+        <div class="mu-drop" id="muDrop" tabindex="0" role="button">Drop songs here, or tap to choose them<small>mp3, m4a, wav and more. Covers and lyrics are found for you.</small></div>
+        <input type="file" id="muF" accept="audio/*,.mp3,.m4a,.flac,.ogg,.opus" multiple hidden>
+        <div class="row mu-link"><input type="url" id="muLink" placeholder="…or paste a Spotify or YouTube link" autocomplete="off" style="flex:1 1 240px"><button class="g" id="muLinkGo">Add link</button></div>
+      </details>
       <div class="mut" id="muMsg"></div>
+      <div class="mu-bar"><span class="mut">Sort by</span><div class="mu-sort" id="muSort"><button data-s="date" class="on">Date added</button><button data-s="az">A–Z</button></div></div>
       <div id="muGrid" class="mu-grid"></div>
     </div>
     <div class="card" id="muHead" style="display:none"></div>
+    <div class="card" id="muPicks" style="display:none"></div>
   </section>
   <section id="journey">
     <div class="card"><h2>Inner weather over time</h2><p class="mut" style="margin-top:0">Every day since you started, left to right. One point per day with check-ins: the average of that day’s check-ins. Dashed lines cross days you skipped.</p><div id="chart"></div><p class="mut" id="trend"></p></div>
