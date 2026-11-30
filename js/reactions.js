@@ -1,0 +1,4 @@
+/* Short skill remarks (toast) shown after you save an entry. */
+const REACT=[["EMPATHY","That cost you something to say out loud. It counts."],["VOLITION","You showed up. That’s the whole job today."],["ENDURANCE","Good. Now drink some water. Seriously."],["INLAND EMPIRE","Something in this room feels a little lighter. Maybe it’s you."],["COMPOSURE","Shoulders down. Jaw unclenched. There you are."],["SHIVERS","The whole city exhales with you. Faintly."]];
+function react(){const r=REACT[Math.floor(Math.random()*REACT.length)],t=$('#toast');t.innerHTML=sk(r[0])+esc(r[1]);t.style.display='block';clearTimeout(react.t);react.t=setTimeout(()=>t.style.display='none',5500)}
+function say(n,t){const el=$('#toast');el.innerHTML=sk(n)+esc(t);el.style.display='block';clearTimeout(react.t);react.t=setTimeout(()=>el.style.display='none',7000)}

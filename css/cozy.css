@@ -1,0 +1,78 @@
+/* Cozy layer: paper grain, vignette, lamp glow, embers, the nook illustration and the healing sections. */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.08;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
+header,nav,main{position:relative;z-index:1}
+#lamp{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(460px circle at var(--x,50%) var(--y,30%),rgba(255,190,110,.035),transparent 70%);mix-blend-mode:screen}
+.ember{position:fixed;bottom:-10px;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;background:#ffb867;box-shadow:0 0 8px 2px rgba(255,160,70,.6);opacity:0;pointer-events:none;z-index:3;animation:rise var(--d) linear var(--dl) infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.8}100%{transform:translate(var(--dx,30px),-105vh);opacity:0}}
+.ember.b{bottom:auto;animation:bst 1.5s ease-out forwards}
+@keyframes bst{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.card{position:relative;background-image:linear-gradient(180deg,rgba(255,200,140,.05),transparent 40%);outline:1px dashed rgba(217,138,61,.22);outline-offset:-7px;transition:transform .25s,box-shadow .25s}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.18)}
+h2::before{content:"✦ ";color:var(--acc);font-size:.8em}
+::selection{background:var(--acc);color:#14181c}
+.brk{flex-basis:100%;height:0}
+.nook{display:block;margin:6px auto 0;width:min(360px,90%);height:auto}
+.flame{transform-origin:50% 100%;transform-box:fill-box;animation:fl 1.6s ease-in-out infinite alternate}
+@keyframes fl{0%{transform:scale(1,1) rotate(-2deg)}100%{transform:scale(.88,1.12) rotate(2deg)}}
+.steam{fill:none;stroke:#e6d9c3;stroke-opacity:.6;stroke-width:2;stroke-linecap:round;animation:st 3s ease-in-out infinite}
+@keyframes st{0%{transform:translateY(6px);opacity:0}50%{opacity:.8}100%{transform:translateY(-8px);opacity:0}}
+.sway{transform-origin:50% 100%;transform-box:fill-box;animation:sw 5s ease-in-out infinite alternate}
+@keyframes sw{to{transform:rotate(3deg)}}
+.tw{animation:tw 2.4s ease-in-out infinite alternate}.tw:nth-child(2n){animation-delay:.8s}.tw:nth-child(3n){animation-delay:1.5s}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+.orb.calm{animation:none;transform:scale(.7)}
+textarea.burn{animation:burn 2.6s ease forwards}
+@keyframes burn{0%{color:var(--ink)}40%{color:#ffb867;text-shadow:0 0 8px #e0732a}100%{color:#ff7a3a;opacity:0;filter:blur(6px);transform:translateY(-40px)}}
+.jar{width:140px;flex:none}.jar svg{width:100%;display:block;filter:url(#paint)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.stamp{border:2px dashed var(--line);padding:10px;text-align:center;opacity:.45;border-radius:3px}
+.stamp.on{opacity:1;border-color:var(--acc);border-style:solid;transform:rotate(-1.2deg)}
+.stamp b{display:block;font-family:'Special Elite',monospace;font-size:20px;font-weight:400;color:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:7px}
+.qrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.qrow button{padding:2px 10px;flex:none}
+/* Volition card, styled after the game's skill panel: near-black, lavender name, pale serif text */
+.vcard{position:relative;display:flex;min-height:230px;background:#0b0a10;border:1px solid #2a2740;border-top:3px solid #6f66a8;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.vcard img{width:190px;flex:none;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.vtxt{position:relative;z-index:1;margin-left:-44px;padding:18px 18px 16px 0;min-width:0}
+.vname{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:34px;line-height:1;letter-spacing:.01em;color:#8d84c4}
+.vtag{font-family:'Fraunces',Georgia,serif;color:#e9e5ef;font-size:15px;margin:4px 0 14px}
+.vq{font-family:'Fraunces',Georgia,serif;color:#f0ecf5;font-size:20px;line-height:1.45;-webkit-mask-image:linear-gradient(#000 72%,rgba(0,0,0,.55));mask-image:linear-gradient(#000 72%,rgba(0,0,0,.55))}
+.vcard .row{margin-top:12px}.vcard .g{color:#9d94d4;border-color:#4a4570}.vcat{color:#8a86a0;font-size:13px}
+@media(max-width:520px){.vcard{flex-direction:column}.vcard img{width:100%;height:190px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}.vtxt{margin:-56px 0 0;padding:0 16px 16px}}
+/* v9: the Volition card generalised to all 24 skills (colour comes from --c) */
+.vcard{border-top-color:color-mix(in srgb,var(--c,#8d84c4) 70%,#000)}
+.vname{color:var(--c,#8d84c4)}
+.vq{-webkit-mask-image:linear-gradient(#000 86%,rgba(0,0,0,.7));mask-image:linear-gradient(#000 86%,rgba(0,0,0,.7))}
+.vdate{font-family:'Crimson Pro',Georgia,serif;font-style:italic;color:#8a86a0;font-size:15px;margin-top:10px}
+.vcard .skpick{max-width:100%;font-size:14px;padding:5px 8px;color:#cfc9e6;background:rgba(8,7,12,.6)}
+.vcard .g{color:#cfc9e6;border-color:rgba(210,200,225,.22)}
+#llist .vcard,#homeVc .vcard{margin:14px 0}
+.pt{overflow:hidden;filter:none!important}.pt img{width:100%;height:100%;object-fit:cover;display:block}
+#sos{overflow-y:auto;justify-content:flex-start;padding-top:max(20px,5vh)}#sos .orb{width:84px;height:84px;flex:none}
+#sos .vcard{text-align:left}
+/* v10: the artwork has one fixed size, whatever the length of the text next to it */
+.vcard{min-height:232px;align-items:flex-start}
+.vcard>img{width:212px;height:226px;flex:none;align-self:flex-start;object-fit:cover;object-position:center top;
+  -webkit-mask-image:linear-gradient(90deg,#000 52%,transparent),linear-gradient(#000 78%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,#000 52%,transparent),linear-gradient(#000 78%,transparent);mask-composite:intersect}
+@media(max-width:520px){.vcard{flex-direction:column}.vcard>img{width:100%;height:190px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);-webkit-mask-composite:source-over;mask-composite:add}}
+/* v11: the Volition card keeps its original look (portrait stretches the full card height); the other 23 voices keep the fixed-size art */
+.vcard.vol{align-items:stretch;min-height:230px;border-top-color:#6f66a8}
+.vcard.vol>img{width:190px;height:auto;align-self:stretch;object-position:center top;
+  -webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent);-webkit-mask-composite:source-over;mask-composite:add}
+.vcard.vol .vq{-webkit-mask-image:linear-gradient(#000 72%,rgba(0,0,0,.5));mask-image:linear-gradient(#000 72%,rgba(0,0,0,.5))}
+@media(max-width:520px){.vcard.vol>img{width:100%;height:190px;align-self:auto;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}}
+/* v12: drag-and-drop zone in the Video diary */
+.dz{margin-top:14px;padding:20px 16px;text-align:center;cursor:pointer;background:rgba(6,5,10,.4);
+  border:1px dashed rgba(210,200,225,.28);box-shadow:inset 0 0 40px rgba(0,0,0,.45);transition:background .2s,border-color .2s}
+.dz:hover,.dz:focus-visible{border-color:rgba(214,140,110,.6);outline:none}
+.dz.over{border-color:var(--acc);border-style:solid;background:rgba(180,80,47,.16)}
+
+/* v13 long videos: progress bar + standout moments list */
+.bar{height:8px;border-radius:5px;background:rgba(0,0,0,.45);overflow:hidden;margin:12px 0 8px;box-shadow:inset 0 0 0 1px rgba(214,140,110,.25)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8d3a22,#c9633d);transition:width .4s}
+
+/* v21: on phones show the whole portrait (no crop), fading softly into the text */
+@media(max-width:520px){.vcard>img,.vcard.vol>img{width:100%;height:auto;aspect-ratio:424/452;object-fit:contain;object-position:center top;align-self:auto;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-over;mask-composite:add}.vcard{min-height:0}}
