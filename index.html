@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Heartbreak Project</title>
+<meta name="theme-color" content="#0b0a10">
+<meta name="description" content="A quiet, cozy place to heal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Heartbreak"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Barlow+Condensed:wght@500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/cozy.css">
+<link rel="stylesheet" href="css/volition.css">
+<link rel="stylesheet" href="css/letters.css">
+<link rel="stylesheet" href="css/diary.css">
+<link rel="stylesheet" href="css/thoughts.css">
+<link rel="stylesheet" href="css/music.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter></svg>
+<header>
+  <div class="hero"><img src="img/city.jpg" alt="">
+    <div class="hero-t"><h1>The <span class="fix"><span class="old">Heart</span><span class="new">DISCO</span></span>break Project</h1><p class="sub">“Something beautiful is going to happen”</p></div></div>
+</header>
+<nav id="nav">
+  <button data-t="home" class="on">Home</button>
+  <button data-t="diary">Diary</button>
+  <button data-t="light">Thought Cabinet</button>
+  <button data-t="rest">Rest</button>
+  <button data-t="letters">Unsent letters</button>
+  <button data-t="before">Things Before You</button>
+  <button data-t="music">Music</button>
+  <button data-t="journey">Journey</button>
+  <div class="brk"></div>
+  <button id="mt">♪ Music off</button>
+  <button id="fs" hidden>⛶ Full screen</button><button id="inst" hidden>⬇ Install app</button><span id="syncMsg" class="mut" style="align-self:center"></span>
+</nav>
+<main>
+  <section id="home" class="on">
+    <div class="card" style="text-align:center">
+      <div id="hello" class="mut"></div>
+      <div class="dayw"><canvas id="dayfx" aria-hidden="true"></canvas><div id="day" class="hand" style="font-size:34px"></div></div>
+      <div id="dayset" class="row" style="justify-content:center"></div>
+    </div>
+    <div class="card">
+      <div id="qOut" style="margin-bottom:14px"></div>
+      <div class="row qrow"><select id="qc"></select><button class="b" id="qGo">Give me one</button></div>
+      <details style="margin-top:10px"><summary class="mut" id="qN" style="cursor:pointer"></summary><div id="qAll"></div></details></div>
+    <div class="card" style="text-align:center"><div class="mut" id="wxMsg"></div><div class="row" id="wx" style="justify-content:center"></div><div class="mut" id="wxLog" style="margin-top:8px"></div></div>
+    <div class="card" id="homeBefore" style="display:none"><h2>A thing from before you</h2><div id="hbText"></div><div class="row"><button class="g" id="hbAnother">Another one</button></div></div>
+    <div class="card"><h2>Where to start</h2>
+      <p class="mut" style="margin:0">Record a little video diary, or just write. As you do, the gentle realizations you speak and write are gathered into <b>Thought Cabinet</b>, so they can find you on the harder days.</p>
+    </div>
+  </section>
+
+  <section id="diary">
+    <div class="seg" id="dmode" role="tablist"><button type="button" data-m="n" data-k="A" class="on">Write ►</button><button type="button" data-m="v" data-k="B">Video ►</button></div>
+    <details class="card" id="newVid" open>
+      <summary><h2>Today’s video diary</h2><span class="mut">Record, or add a video. Tap to open.</span></summary>
+      <p class="mut" style="margin-top:10px">Talk to yourself like you would to a close friend. Nobody else sees this. It stays on this device. Each day can hold up to 5 minutes of video: record, or add one from your phone or computer, even from an older day.</p>
+      <video id="pv" muted playsinline style="display:none"></video>
+      <div id="camMsg" class="mut"></div>
+      <div class="row">
+        <button class="b" id="cam">Turn on camera</button>
+        <button class="b" id="rec" disabled>● Start recording</button>
+        <span id="timer" class="mut"></span>
+      </div>
+      <div class="dz" id="drop" tabindex="0" role="button" aria-label="Drop a video here or click to choose one"><div class="hand" style="font-size:22px">Drag a video here</div><div class="mut">or click to choose a file · any length · mp4, mov, webm … · you can drop it anywhere on the page</div></div>
+      <div class="row"><button class="g" id="capBtn" title="Opens your phone’s own camera app and brings the video back here">Record with my phone’s camera</button><input type="file" id="capF" accept="video/*" capture="user" hidden><input type="file" id="upF" accept="video/*" hidden></div>
+      <div class="mut" id="upMsg"></div>
+      <div id="edit" style="display:none">
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <h2>Choose your moment</h2>
+        <video id="cv" controls playsinline preload="metadata"></video>
+        <p class="mut ed-help">Scrub to the part you want, then press <b>Start the clip here</b>. A day’s entry can be up to 5 minutes long (at least 5 seconds).</p>
+        <div class="row"><button class="g" id="edSet">Start the clip here</button><button class="g sm" id="edM1">−1 s</button><button class="g sm" id="edP1">+1 s</button><button class="g" id="edPlay">▶ Play the clip</button></div>
+        <div class="ed-line"><span>Clip</span><b id="edRange"></b></div>
+        <label class="ed-line"><span>Length</span><input type="range" id="edL" min="5" max="20" value="12"><b id="edLv"></b></label>
+        <div class="ed-cover"><canvas id="edTh" width="480" height="270"></canvas>
+          <div><div class="ed-line" style="margin:0 0 8px"><span>Cover</span></div><input type="range" id="edC" min="0" max="100" value="50"><div class="row"><button class="g sm" id="edOwn">Use my own image</button><input type="file" id="edOwnF" accept="image/*" hidden></div></div></div>
+        <div class="row"><label class="ed-chk"><input type="checkbox" id="edMute"> Mute the sound</label><label class="ed-chk" id="edWholeL" style="display:none"><input type="checkbox" id="edWhole"> Keep the whole video instead</label></div>
+        <div class="ed-grid"><label>Day (pick an older day to add it back in time)<input type="date" id="edD"></label><label>Title (optional)<input type="text" id="edT" maxlength="60" placeholder="e.g. First good morning"></label></div>
+        <textarea id="edN" placeholder="A few words about this day (optional)" style="min-height:70px;margin-top:8px"></textarea>
+        <div id="edProg" style="display:none"><div class="bar"><i id="edBar"></i></div><div class="mut" id="edProgT"></div></div>
+        <div class="row"><button class="b" id="edSave">Keep this entry</button><button class="g" id="edCancel">Let it go</button></div>
+        <div class="mut" id="edMsg"></div>
+      </div>
+    </details>
+    <div class="card" id="pN">
+      <h2>Write everything out</h2>
+      <p class="mut" id="prompt" style="margin-top:0"></p>
+      <div id="moods" style="margin:0 0 10px"></div>
+      <textarea id="wt" placeholder="No one is reading. Say all of it…"></textarea>
+      <div class="row"><button class="b" id="saveW">Save to my pages</button><button class="g" id="newP">New prompt</button></div>
+    </div>
+    <div class="mut" id="forDay" hidden></div>
+    <div class="card" id="calCard">
+      <div class="cal-head"><button class="g sm" id="calPrev" aria-label="Previous month">‹</button><h2 id="calTitle"></h2><button class="g sm" id="calNext" aria-label="Next month">›</button></div>
+      <div class="cal-sub mut"><span id="calCount"></span><button class="g sm" id="calToday">Today</button></div>
+      <div class="cal-dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div id="cal" class="cal"></div>
+      <p class="mut" id="calHint" style="margin:10px 0 0"></p>
+    </div>
+    <div id="wlist"></div>
+  </section>
+
+
+  <section id="light">
+    <div class="card"><h2>The Thought Cabinet</h2>
+      <p class="mut" style="margin:0 0 10px">Write down a thought that keeps coming back: a title, and the problem. Choose how long you want to carry it. When that time has passed, write its solution.</p>
+      <input type="text" id="tcT" maxlength="60" placeholder="Title, e.g. The unanswered message">
+      <textarea id="tcP" placeholder="What is the problem? What keeps going round your head?" style="min-height:90px;margin-top:8px"></textarea>
+      <div class="row"><select id="tcSk" title="Which inner voice says this?"></select><button class="b" id="tcAdd">Add to the cabinet</button></div>
+      <div class="mut" id="tcMsg"></div>
+    </div>
+    <div class="tc">
+      <div class="tc-left"><div id="tcSlots" class="slots"></div></div>
+      <div class="tc-mid">
+        <div class="tc-sort" id="tcSortRow"><span>Sort thoughts by:</span> <button data-s="status">Status</button><i>/</i><button data-s="date">Date</button><i>/</i><button data-s="az">A–Z</button></div>
+        <div id="tcList" class="tc-list"></div>
+      </div>
+      <div class="tc-right"><div id="tcDetail" class="tc-detail"></div></div>
+    </div>
+    <details class="card" id="tcKnown" style="margin-top:18px"><summary><h2 style="display:inline">Things you already know</h2></summary>
+      <p class="mut" style="margin:8px 0 0">Realizations gathered from your own diaries and pages. Add your own too. You said these. They’re true.</p>
+      <div class="row"><input type="text" id="own" placeholder="Something I want to remember…" style="flex:1"><button class="b" id="addOwn">Add</button></div>
+      <div class="card light" style="margin-top:14px">
+        <div class="mut">Something you already know, in your own words</div>
+        <div id="homeVc" style="margin-top:12px"></div>
+        <div class="row"><button class="g" id="another">Another one</button></div>
+      </div>
+      <div id="llist"></div>
+    </details>
+  </section>
+
+  <section id="rest">
+    <div class="card" style="text-align:center"><h2>Breathe with me</h2><p class="mut" style="margin-top:0">Box breathing: four counts in, hold, out, hold.</p>
+      <div style="display:flex;justify-content:center;padding:34px 0"><div class="orb calm" id="bo"></div></div>
+      <div class="hand" id="bt">Press begin when you’re ready</div>
+      <div class="row" style="justify-content:center"><button class="b" id="bgo">Begin</button></div></div>
+    <div class="card"><h2>Small acts of care</h2><div class="row" id="care"></div><p class="mut" id="careMsg"></p></div>
+    <div class="card"><h2>The gratitude jar</h2><p class="mut" style="margin-top:0">Drop in one small good thing. On a heavy day, pull one out.</p>
+      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="jar" id="jar"></div><div style="flex:1;min-width:0">
+        <div class="row" style="margin-top:0"><input type="text" id="thx" placeholder="The tea was warm…" style="flex:1"><button class="b" id="addThx">Drop in</button></div>
+        <div class="row"><button class="g" id="pullThx">Pull one out</button></div><div class="hand" id="pulled" style="margin-top:8px"></div></div></div></div>
+  </section>
+  <section id="letters">
+    <div class="card"><h2>Letters you’ll never send</h2><p class="mut" style="margin-top:0">Say the unsayable. Then put it away, and open it a week later when you’re steadier.</p>
+      <input type="text" id="lto" placeholder="Dear…" style="margin-bottom:8px"><textarea id="lt" placeholder="Everything I never got to say…"></textarea>
+      <div class="row"><button class="b" id="seal">Put away</button></div><div class="hand" id="lmsg" style="margin-top:8px"></div></div>
+    <div class="card" id="shelfCard"><h2>Your shelf</h2><p class="mut" id="shelfHint" style="margin-top:0"></p><div id="shelf"></div><details id="lall" style="margin-top:10px;display:none"><summary class="mut" style="cursor:pointer">See all letters as a list</summary><div id="llist2" class="row" style="flex-direction:column;align-items:stretch"></div></details></div>
+  </section>
+  <section id="before">
+    <div class="card"><h2>Things Before You</h2><p class="mut" style="margin-top:0">Small, true, lovely things that happened to you before you ever met them. You were already a whole person with a whole life. One day can hold as many little stories as you like. A few lines each is plenty.</p>
+      <div class="row"><input type="date" id="pb-d" title="The day it happened" style="width:auto"></div>
+      <textarea id="pb-x" placeholder="What happened? A few lines… (to add another story to the same day, save and write the next one)" style="min-height:90px;margin-top:8px"></textarea>
+      <div class="row"><button class="b" id="pb-save">Keep this memory</button><button class="g" id="pb-cancel" style="display:none">Cancel editing</button></div><div class="hand" id="pb-msg" style="margin-top:6px"></div></div>
+    <div class="card"><div class="row"><input type="text" id="pb-q" placeholder="Search your memories…" style="flex:1"><button class="g" id="pb-copy">Copy all as text</button></div><div class="mut" id="pb-count" style="margin-top:6px"></div></div>
+    <div id="pb-list"></div>
+    <details class="pbimp"><summary>Bring in what you’ve already collected</summary><p class="mut" style="margin-top:8px">Paste your notes, or choose a text file. Put each day’s date on its own line, then each little story on its own line starting with a dash. The dates can look like 2014-06-12, 2014.06.12., 12.06.2014 or 2014. június 12. You’ll see a preview before anything is added.</p>
+      <pre class="mut bex" style="white-space:pre-wrap;margin:6px 0">2014-06-12
+- Swam in the lake with my cousins until the sun went down.
+- Dad burnt the fish and we ate it anyway.
+
+2014-08-02
+- First day of the new job.</pre>
+      <textarea id="pb-imp" placeholder="Paste here…" style="min-height:90px"></textarea>
+      <div class="row"><button class="g" id="pb-file">Choose a text file</button><button class="b" id="pb-prev">Preview</button><input type="file" id="pb-f" accept=".txt,.md,.csv,.json,text/plain" hidden></div>
+      <div id="pb-pv"></div></details>
+  </section>
+  <section id="music">
+    <div class="card" id="muPicks" style="display:none"></div>
+    <div class="card">
+      <div class="mu-drop" id="muDrop" tabindex="0" role="button">Drop songs here, or tap to choose them<small>mp3, m4a, wav and more. Covers and lyrics are found for you.</small></div>
+      <input type="file" id="muF" accept="audio/*,.mp3,.m4a,.flac,.ogg,.opus" multiple hidden>
+      <div class="row mu-link"><input type="url" id="muLink" placeholder="…or paste a Spotify or YouTube link" autocomplete="off" style="flex:1 1 240px"><button class="g" id="muLinkGo">Add link</button></div>
+      <div class="mut" id="muMsg"></div>
+      <div id="muGrid" class="mu-grid"></div>
+    </div>
+    <div class="card" id="muHead" style="display:none"></div>
+  </section>
+  <section id="journey">
+    <div class="card"><h2>Inner weather over time</h2><p class="mut" style="margin-top:0">Every day since you started, left to right. One point per day with check-ins: the average of that day’s check-ins. Dashed lines cross days you skipped.</p><div id="chart"></div><p class="mut" id="trend"></p></div>
+    <div class="card"><h2>Milestones</h2><div class="grid" id="ms"></div></div>
+    <div class="card" id="cloudCard" style="display:none"><h2>Sync across your devices</h2><p class="mut" style="margin-top:0">Create an account once, sign in on each device, and your journey (text only, not videos) follows you between your phone and laptop. It stays signed in. It’s kept in a private space that only your account can open.</p>
+      <div id="cloudOut"><input type="email" id="cEmail" placeholder="you@example.com" autocomplete="email" style="width:100%;margin-bottom:8px"><input type="password" id="cPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" style="width:100%">
+        <div class="row"><button class="b" id="cIn">Sign in</button><button class="g" id="cNew">Create account</button><button class="g" id="cSend">Email me a link instead</button></div></div>
+      <div id="cloudIn" style="display:none"><div id="cloudWho" class="hand"></div><div class="row"><button class="g" id="cNow">Sync now</button><button class="g" id="cOut">Sign out</button></div>
+        <p class="mut" style="margin:12px 0 6px">Set (or change) a password so you can sign in on your phone too:</p>
+        <div class="row"><input type="password" id="cNewPass" placeholder="New password (at least 8 characters)" autocomplete="new-password" style="flex:1 1 200px"><button class="g" id="cSetPass">Save password</button></div></div>
+      <div class="mut" id="cloudMsg" style="margin-top:6px"></div></div>
+    <div class="card"><h2>What you’ve done so far</h2><div class="grid" id="stats"></div></div>
+    <div class="card"><h2>Keep your journey safe</h2><p class="mut" style="margin-top:0">Everything you write lives privately in this browser, on this device. Make a backup file now and then, or use it to move your journey to a new phone or laptop. (Recorded videos stay on the device that made them and aren’t part of the file.)</p>
+      <div class="row"><button class="g" id="bkSave">⬇ Back up my journey</button><button class="g" id="bkLoad">⬆ Restore from a backup</button><input type="file" id="bkF" accept=".json,application/json" hidden></div><div class="row"><button class="g" id="bkShow">Show backup as text (to copy &amp; paste)</button></div>
+      <textarea id="bkT" readonly style="display:none;min-height:90px;margin-top:8px;font-size:12px" placeholder=""></textarea>
+      <div class="row" id="bkTrow" style="display:none"><button class="b" id="bkCopy">Copy it</button></div>
+      <textarea id="bkP" placeholder="Or paste a backup text here to restore it…" style="min-height:60px;margin-top:8px"></textarea>
+      <div class="row"><button class="g" id="bkPaste">Restore from pasted text</button></div>
+      <div class="mut" id="bkMsg"></div></div>
+  </section>
+</main>
+
+<button class="b fab" id="hard">I’m having a hard moment</button>
+<div id="toast"></div>
+<div id="vv" hidden><div class="vsheet" id="vsheet"></div></div>
+<div id="lview" hidden><div class="lsheet" id="lsheet"></div></div>
+<div id="sos">
+  <div class="orb"></div>
+  <div class="mut" id="breath">Breathe. The rain isn’t going anywhere, and neither are you.</div>
+  <div id="sosCard" style="width:min(600px,94vw)"></div>
+  <div class="row" style="justify-content:center"><button class="g" id="sosMore">Another</button><button class="g" id="sosGround">Ground me</button><button class="g" id="sosVol">Hear Volition</button><button class="b" id="sosClose">I’m okay for now</button></div>
+</div>
+
+<!-- Scripts are classic (non-module) and share globals, so load order matters. -->
+<script src="js/core.js"></script>
+<script src="js/extra-state.js"></script>
+<script src="js/video-storage.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/classify.js"></script>
+<script src="js/realizations.js"></script>
+<script src="js/reactions.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/cozy.js"></script>
+<script src="js/backdrop.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/home.js"></script>
+<script src="js/day-particles.js"></script>
+<script src="js/diary.js"></script>
+<script src="js/clip.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/writing.js"></script>
+<script src="js/cabinet.js"></script>
+<script src="js/thoughts.js"></script>
+<script src="js/rest.js"></script>
+<script src="js/letters.js"></script>
+<script src="js/music.js"></script>
+<script src="js/journey.js"></script>
+<script src="js/before.js"></script>
+<script src="js/quotes-data.js"></script>
+<script src="js/quotes.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/hard-moment.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/config.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

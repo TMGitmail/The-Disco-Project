@@ -1,0 +1,79 @@
+/* Final theme layer: worn, translucent panels over painted backdrops (Volition style).
+   Loaded last on purpose; it overrides the earlier cozy colours. The .vcard rules live in cozy.css. */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#0b0a10;--card:#12111a;--ink:#ebe7f1;--mut:#9a95ae;--acc:#b4502f;--acc2:#3a2220;--line:rgba(210,200,225,.10);--glow:#2a2250;color-scheme:dark}
+body{font-family:'Crimson Pro','Fraunces',Georgia,serif;font-size:19px;background:var(--bg)}
+.mut{font-size:15.5px}
+/* painted backdrop */
+#bgart{position:fixed;inset:0;z-index:0;pointer-events:none}
+#bgart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,16,.25) 0%,rgba(11,10,16,.72) 55%,var(--bg) 100%)}
+.bgl{position:absolute;inset:0;background-size:cover;opacity:0;transition:opacity 1.4s ease;filter:saturate(.85)}
+.bgl.on{opacity:.4}.bgl.strong.on{opacity:.62}
+/* hero fades into the page, no frame */
+header{padding:0}
+.hero{position:relative;height:clamp(220px,40vw,340px)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.hero-t{position:absolute;left:0;right:0;bottom:6px;z-index:2;text-align:center;padding:0 14px}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(24px,6vw,40px);color:#f3f0f8;text-shadow:0 2px 16px rgba(0,0,0,.85);margin:0}
+.sub{color:#d4cde8;text-shadow:0 1px 10px rgba(0,0,0,.9)}
+/* worn panels: soft, uneven edges, gauge ticks at the sides, no hard lines */
+.card{position:relative;background:linear-gradient(180deg,rgba(19,18,28,.80),rgba(11,10,17,.88));border:0;border-radius:0;outline:none;padding:22px 30px;
+  box-shadow:inset 0 0 0 1px rgba(210,200,225,.06),inset 0 0 70px rgba(0,0,0,.6);backdrop-filter:blur(2px);transition:none;
+  clip-path:polygon(.4% .8%,3% .2%,8% .9%,14% .3%,22% .8%,31% .2%,40% .9%,50% .3%,60% .9%,70% .2%,79% .8%,88% .3%,95% .9%,99.6% .4%,99.2% 8%,99.8% 20%,99.3% 35%,99.9% 50%,99.4% 66%,99.8% 82%,99.3% 93%,99.7% 99.5%,94% 99.1%,86% 99.8%,76% 99.2%,66% 99.9%,55% 99.3%,44% 99.8%,34% 99.2%,23% 99.9%,13% 99.3%,5% 99.8%,.3% 99.4%,.8% 90%,.2% 76%,.9% 60%,.3% 44%,.8% 28%,.2% 14%)}
+.card::before,.card::after{content:"";position:absolute;top:14px;bottom:14px;width:9px;pointer-events:none;opacity:.8;
+  background:repeating-linear-gradient(to bottom,rgba(205,195,225,.20) 0 1px,transparent 1px 8px)}
+.card::before{left:9px}.card::after{right:9px;background:repeating-linear-gradient(to bottom,rgba(205,195,225,.14) 0 1px,transparent 1px 16px),linear-gradient(90deg,transparent 60%,rgba(205,195,225,.16) 60% 70%,transparent 70%)}
+.card:hover{box-shadow:inset 0 0 0 1px rgba(210,200,225,.06),inset 0 0 70px rgba(0,0,0,.6)}
+.card.light{border-left:0}
+h2{font-family:'Barlow Condensed','Fraunces',sans-serif;font-weight:600;font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:#e9e2f2}
+h2::before{content:none}
+.sk,.stamp b{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:.05em}
+.hand{font-family:'Crimson Pro',Georgia,serif;font-style:italic;font-size:24px;line-height:1.35}
+/* controls: rust-red primary, ghost secondary */
+nav{padding:16px 10px 8px}
+nav button,button.b,button.g{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:15px;border:0;border-radius:0}
+nav button{background:rgba(14,13,20,.7);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(210,200,225,.08);padding:8px 14px}
+nav button.on,button.b{background:linear-gradient(#b4502f,#8f3a24);color:#f5e8dc;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,200,170,.12)}
+button.b{padding:10px 22px;font-size:16px}button.b::after{content:" \25BA";font-size:.8em}
+button.g{background:transparent;color:#d7cfe8;box-shadow:inset 0 0 0 1px rgba(210,200,225,.18)}
+.chip,select{font-family:'Crimson Pro',serif;text-transform:none;letter-spacing:0;font-size:16px;border:0;border-radius:0;background:rgba(8,7,12,.55);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(210,200,225,.14)}
+.chip.on{background:var(--acc2);box-shadow:inset 0 0 0 1px rgba(214,140,110,.55)}
+textarea,input[type=text],input[type=date]{background:rgba(6,5,10,.55);border:0;border-radius:0;box-shadow:inset 0 0 0 1px rgba(210,200,225,.10),inset 0 0 30px rgba(0,0,0,.5);font-family:'Crimson Pro',serif;font-size:18px}
+.qrow{border-top-color:rgba(210,200,225,.06)}
+::selection{background:var(--acc);color:#f5e8dc}
+/* light and colour accents */
+.orb{background:radial-gradient(circle,#e3b9a2,#a3412a);box-shadow:0 0 60px rgba(180,80,47,.45)}
+.ember{background:#d9c9b8;box-shadow:0 0 8px 2px rgba(220,190,160,.5)}
+#lamp{background:radial-gradient(460px circle at var(--x,50%) var(--y,30%),rgba(230,200,170,.04),transparent 70%)}
+/* the Thought Cabinet takes the warm palette of its painting */
+#light{--acc:#b98768;--acc2:#3b2323;--line:rgba(230,190,170,.12)}
+#light .card{background:linear-gradient(180deg,rgba(36,22,24,.82),rgba(20,12,15,.90));box-shadow:inset 0 0 0 1px rgba(230,190,170,.07),inset 0 0 70px rgba(0,0,0,.6)}
+#light h2{color:#efdccf}
+
+/* Day X of healing: whitish letters, faint warm yellow glow */
+#day{color:#fffaf0;text-shadow:0 0 5px rgba(255,226,150,.35),0 0 16px rgba(255,205,100,.2),0 0 32px rgba(255,195,90,.1);animation:dayglow 5s ease-in-out infinite}
+@keyframes dayglow{50%{text-shadow:0 0 6px rgba(255,226,150,.45),0 0 20px rgba(255,205,100,.26),0 0 40px rgba(255,195,90,.14)}}
+@media(prefers-reduced-motion:reduce){#day{animation:none}}
+
+.dayw{position:relative;display:inline-block;padding:26px 46px;margin:-6px 0}
+.dayw #dayfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dayw #day{position:relative}
+
+/* Things Before You */
+.byear{margin:26px 4px 0;letter-spacing:.14em;color:#f3e3b0;text-shadow:0 0 10px rgba(255,200,100,.25)}
+.bday{margin:14px 6px 2px;font-size:21px;color:#fffaf0;text-shadow:0 0 8px rgba(255,214,120,.25)}
+.bmem{border-left:3px solid rgba(214,160,90,.55)!important;padding-top:10px}
+.g.sm{padding:3px 10px;font-size:12px}
+#homeBefore .vdate,.bmem .vdate{margin:0}
+.bex{font-size:13px;border-left:2px solid rgba(214,140,110,.35);padding-left:10px}
+
+#pb-q{flex:1 1 150px;min-width:150px;width:auto}
+
+/* Volition picker: calmer spacing, smaller button */
+.qrow{gap:16px 18px;align-items:center;margin-top:14px}
+.qrow #qc{flex:1 1 240px;min-width:0}
+button#qGo{padding:6px 16px;font-size:13px;letter-spacing:.1em;min-height:0;flex:none}
+.dayw #dayfx{-webkit-mask-image:radial-gradient(ellipse closest-side,#000 55%,transparent);mask-image:radial-gradient(ellipse closest-side,#000 55%,transparent)}
+/* dropdowns: compact, with their own arrow set inside the box */
+select{appearance:none;-webkit-appearance:none;padding:9px 34px 9px 12px;line-height:1.2;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23cfc8d8' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.qrow #qc{flex:0 1 270px;max-width:100%}

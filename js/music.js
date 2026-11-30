@@ -1,0 +1,122 @@
+/* Music: drop in songs. The cover, title and lyrics are found for you, and you pick the lines that feel like yours.
+   Track = {link,src (when added from a Spotify/YouTube link, no audio file),id,title,artist,album,art,lyrics,picks:[line text],note,u}. The audio lives in IndexedDB (key 'm'+id),
+   a downloaded cover in 'mc'+id. Only the small text part is stored in X.music. */
+let mSel=null,mAudio=null,mPlaying=null,mObj={};
+const MUS=()=>X.music;
+const mFind=id=>MUS().find(t=>t.id==id);
+/* ---- ID3 tags (title, artist, album, cover, embedded lyrics) ---- */
+function id3dec(b,enc){try{return new TextDecoder(enc===1?'utf-16':enc===2?'utf-16be':enc===3?'utf-8':'iso-8859-1').decode(b).replace(/\0+$/,'')}catch(e){return ''}}
+function id3end(b,i,enc){if(enc===1||enc===2){for(;i+1<b.length;i+=2)if(!b[i]&&!b[i+1])return i;return b.length}for(;i<b.length;i++)if(!b[i])return i;return b.length}
+async function readTags(f){const o={};try{
+  const h=new Uint8Array(await f.slice(0,10).arrayBuffer());if(String.fromCharCode(...h.slice(0,3))!=='ID3')return o;
+  const v=h[3],sz=(h[6]<<21)|(h[7]<<14)|(h[8]<<7)|h[9],b=new Uint8Array(await f.slice(10,10+sz).arrayBuffer());let p=0;
+  const idl=v===2?3:4,hl=v===2?6:10;
+  while(p+hl<=b.length){const id=String.fromCharCode(...b.slice(p,p+idl));if(!/^[A-Z0-9]+$/.test(id))break;
+    let fs=0;if(v===2)fs=(b[p+3]<<16)|(b[p+4]<<8)|b[p+5];else if(v===3)fs=((b[p+4]<<24)|(b[p+5]<<16)|(b[p+6]<<8)|b[p+7])>>>0;else fs=(b[p+4]<<21)|(b[p+5]<<14)|(b[p+6]<<7)|b[p+7];
+    const d=b.slice(p+hl,p+hl+fs);p+=hl+fs;if(!d.length)continue;const enc=d[0];
+    if(/^(TIT2|TT2)$/.test(id))o.title=id3dec(d.slice(1),enc);
+    else if(/^(TPE1|TP1)$/.test(id))o.artist=id3dec(d.slice(1),enc).split('\0')[0];
+    else if(/^(TALB|TAL)$/.test(id))o.album=id3dec(d.slice(1),enc);
+    else if(/^(USLT|ULT)$/.test(id)){const e=id3end(d,4,enc),st=e+((enc===1||enc===2)?2:1);o.lyrics=id3dec(d.slice(st),enc)}
+    else if(/^(APIC|PIC)$/.test(id)&&!o.cover){let i=1,mime='';if(v===2){mime='image/'+(id3dec(d.slice(1,4),0)||'jpeg').toLowerCase();i=4}else{const e=id3end(d,1,0);mime=id3dec(d.slice(1,e),0);i=e+1}
+      i++;const e=id3end(d,i,enc);i=e+((enc===1||enc===2)?2:1);if(i<d.length)o.cover=new Blob([d.slice(i)],{type:/^image\//.test(mime)?mime:'image/jpeg'})}}
+  }catch(e){}return o}
+/* ---- names ---- */
+function guessName(fn){let n=fn.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/_/g,' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/,'').replace(/\s*[\(\[](official|lyrics?|audio|video|hd|hq|remaster)[^\)\]]*[\)\]]/ig,'').trim();
+  const m=n.split(/\s+-\s+/);return m.length>1?{artist:m[0].trim(),title:m.slice(1).join(' - ').trim()}:{title:n,artist:''}}
+/* ---- lookups: cover from iTunes (the same official album art), lyrics from lrclib ---- */
+function jsonp(u){return new Promise((ok,no)=>{const cb='_mj'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');
+  const cl=()=>{clearTimeout(t);delete window[cb];s.remove()},t=setTimeout(()=>{cl();no()},8000);window[cb]=d=>{cl();ok(d)};s.onerror=()=>{cl();no()};s.src=u+'&callback='+cb;document.head.appendChild(s)})}
+async function findArt(title,artist){try{const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=5&term='+encodeURIComponent((artist+' '+title).trim()));
+  const r=(d.results||[]).find(x=>x.artworkUrl100);return r?{art:r.artworkUrl100.replace(/\/\d+x\d+bb/,'/600x600bb'),album:r.collectionName,artist:r.artistName,title:r.trackName}:null}catch(e){return null}}
+async function findLyrics(title,artist){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+  const r=await fetch('https://lrclib.net/api/search?track_name='+encodeURIComponent(title)+(artist?'&artist_name='+encodeURIComponent(artist):''),{signal:c.signal});clearTimeout(t);
+  const a=await r.json(),x=(a||[]).find(z=>z.plainLyrics);return x?x.plainLyrics:''}catch(e){return ''}}
+async function fetchBlob(u){try{const r=await fetch(u);if(!r.ok)return null;return await r.blob()}catch(e){return null}}
+/* ---- adding songs ---- */
+const isAudio=f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|opus|flac|webm)$/i.test(f.name);
+async function addSongs(files){const fl=[...files].filter(isAudio);const msg=$('#muMsg');if(!fl.length){msg.textContent='That doesn’t look like an audio file.';return}
+  for(const f of fl){msg.textContent='Reading “'+f.name+'”…';const id=Date.now()+Math.floor(Math.random()*1e3),tg=await readTags(f),g=guessName(f.name);
+    const t={id,title:(tg.title||g.title||'Untitled').trim(),artist:(tg.artist||g.artist||'').trim(),album:tg.album||'',art:'',lyrics:tg.lyrics||'',picks:[],note:'',u:id};
+    await putV('m'+id,f);if(tg.cover)await putV('mc'+id,tg.cover);
+    MUS().unshift(t);saveX();renderMusic();
+    msg.textContent='Looking for the cover and the lyrics of “'+t.title+'”…';
+    const [a,ly]=await Promise.all([findArt(t.title,t.artist),t.lyrics?'':findLyrics(t.title,t.artist)]);
+    if(a){t.art=a.art;if(!t.album)t.album=a.album||'';if(!t.artist)t.artist=a.artist||'';const bl=await fetchBlob(a.art);if(bl){await putV('mc'+id,bl);t.artLocal=1}}
+    if(ly)t.lyrics=ly;t.u=Date.now();saveX();renderMusic()}
+  msg.textContent='';}
+/* ---- adding a Spotify / YouTube link: title and cover from oEmbed, then the same lookups ---- */
+const linkKind=u=>/(^|\.)(open\.spotify\.com|spotify\.link)\//i.test(u.replace(/^https?:\/\//i,''))||/spotify\.com/i.test(u)?'spotify':/(youtube\.com|youtu\.be|music\.youtube\.com)/i.test(u)?'youtube':'';
+async function oembed(u,kind){const ep=[kind==='spotify'?'https://open.spotify.com/oembed?url=':'https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url='];
+  for(const e of ep){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),r=await fetch(e+encodeURIComponent(u),{signal:c.signal});clearTimeout(t);const d=await r.json();if(d&&d.title)return d}catch(x){}}return null}
+async function addLink(){const msg=$('#muMsg'),inp=$('#muLink'),u=inp.value.trim();if(!u)return;const kind=linkKind(u);
+  if(!/^https?:\/\//i.test(u)||!kind){msg.textContent='That doesn’t look like a Spotify or YouTube link.';return}
+  msg.textContent='Reading the link…';const d=await oembed(u,kind),id=Date.now();
+  let title='',artist='';
+  if(d){if(kind==='youtube'){const g=guessName(d.title||'');title=g.title;artist=g.artist||(d.author_name||'').replace(/\s*-?\s*(topic|vevo|official)$/i,'').trim()}else title=(d.title||'').trim()}
+  const t={id,title:title||'Untitled',artist,album:'',art:d&&d.thumbnail_url||'',lyrics:'',picks:[],note:'',link:u,src:kind,u:id};
+  MUS().unshift(t);saveX();renderMusic();inp.value='';mSel=id;renderMusic();
+  if(!d){msg.textContent='I couldn’t reach Spotify or YouTube from here. The preview inside Claude blocks outside requests; on your own website the title, cover and lyrics are found by themselves. For now, type the title and artist below and save.';const x=$('#muEdit');if(x)x.style.display=''}
+  else{msg.textContent='Looking for the cover and the lyrics of “'+t.title+'”…';
+    const [a,ly]=await Promise.all([findArt(t.title,t.artist),findLyrics(t.title,t.artist)]);
+    if(a){if(!t.artist||kind==='spotify')t.artist=t.artist||a.artist||'';t.album=a.album||'';t.art=a.art;const bl=await fetchBlob(a.art);if(bl)await putV('mc'+id,bl)}
+    else if(t.art){const bl=await fetchBlob(t.art);if(bl)await putV('mc'+id,bl)}
+    if(ly)t.lyrics=ly;t.u=Date.now();saveX();renderMusic();msg.textContent=a||ly||t.art?'':'Nothing found for that link. Check the title and artist under Edit details.'}}
+$('#muLinkGo').onclick=addLink;$('#muLink').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addLink()}};
+/* ---- covers ---- */
+async function coverUrl(t){if(mObj['c'+t.id])return mObj['c'+t.id];const b=await getV('mc'+t.id);if(b)return mObj['c'+t.id]=URL.createObjectURL(b);return t.art||''}
+function paintCovers(){$$('#muGrid [data-cv],#muHead [data-cv],#muPicks [data-cv]').forEach(el=>{const t=mFind(el.dataset.cv);if(!t)return;coverUrl(t).then(u=>{if(u&&el.isConnected){el.style.backgroundImage=`url("${u}")`;el.classList.add('img')}})})}
+/* ---- player ---- */
+async function playTrack(id){const t=mFind(id);if(!t)return;
+  if(t.link&&!(await getV('m'+id))){window.open(t.link,'_blank','noopener');return}
+  if(mAudio){mAudio.pause();mAudio=null}
+  if(mPlaying==id){mPlaying=null;renderMusic();return}
+  const b=await getV('m'+id);if(!b){$('#muMsg').textContent='The audio file isn’t on this device. Add it again to play it here.';return}
+  if(typeof bgm!=='undefined'&&bgm&&!bgm.paused){bgm.pause();ambOn=false;$('#mt').textContent='♪ Music off';$('#mt').classList.remove('on')}
+  mObj['a'+id]=mObj['a'+id]||URL.createObjectURL(b);mAudio=new Audio(mObj['a'+id]);mAudio.volume=.6;mPlaying=id;
+  mAudio.onended=()=>{mPlaying=null;mAudio=null;renderMusic()};mAudio.play().catch(()=>{});renderMusic()}
+/* ---- rendering ---- */
+const mLines=t=>(t.lyrics||'').replace(/\r/g,'').split('\n');
+function renderMusic(){if(!$('#muGrid'))return;const T=MUS();
+  const all=T.filter(t=>t.picks.length);
+  $('#muPicks').innerHTML=all.length?'<h2>Lines that are mine</h2>'+all.map(t=>`<figure class="mq"><div class="mq-c" data-cv="${t.id}"></div><blockquote>${t.picks.map(l=>`<p>${esc(l)}</p>`).join('')}${t.note?`<div class="mq-n">${esc(t.note)}</div>`:''}<figcaption>${esc(t.title)}${t.artist?' · '+esc(t.artist):''}</figcaption></blockquote></figure>`).join(''):'';
+  $('#muPicks').style.display=all.length?'':'none';
+  $('#muGrid').innerHTML=T.length?T.map(t=>`<button type="button" class="mt${t.id==mSel?' sel':''}${t.id==mPlaying?' playing':''}" data-id="${t.id}"><div class="mt-c" data-cv="${t.id}"><span>♪</span></div><b>${esc(t.title)}</b><i>${esc(t.artist||'Unknown artist')}</i>${t.picks.length?`<em>“${esc(t.picks[0])}”</em>`:''}</button>`).join(''):'<div class="mut mu-empty">No songs yet. Drop some here, and I’ll find their covers and lyrics.</div>';
+  renderMusicDetail();paintCovers()}
+function renderMusicDetail(){const t=mFind(mSel),box=$('#muHead');if(!t){box.innerHTML='';box.style.display='none';return}box.style.display='';
+  const L=mLines(t);
+  box.innerHTML=`<div class="mu-top"><div class="mu-cov" data-cv="${t.id}"><span>♪</span></div><div class="mu-meta"><h2 style="margin:0">${esc(t.title)}</h2><div class="mut">${esc(t.artist||'Unknown artist')}${t.album?' · '+esc(t.album):''}</div>
+  <div class="row"><button class="b" data-a="play">${t.id==mPlaying?'■ Stop':t.link?'↗ Open in '+(t.src==='spotify'?'Spotify':'YouTube'):'▶ Play'}</button><button class="g sm" data-a="edit">Edit details</button><button class="g sm" data-a="del">Remove</button></div></div></div>
+  <div id="muEdit" style="display:none"><div class="ed-grid"><label>Title<input type="text" id="meT" value="${esc(t.title)}"></label><label>Artist<input type="text" id="meA" value="${esc(t.artist)}"></label></div>
+  <div class="row"><button class="b sm" data-a="relook">Look up cover and lyrics again</button><button class="g sm" data-a="art">Use my own cover</button><input type="file" id="meF" accept="image/*" hidden><button class="g sm" data-a="save">Save</button></div></div>
+  ${t.lyrics?`<p class="mut mu-help">Tap the lines that are yours: the ones you relate to, or that remind you of something. They are shown with the song.</p><div class="mu-ly" id="muLy">${L.map((l,i)=>l.trim()?`<div class="ln${t.picks.includes(l.trim())?' on':''}" data-i="${i}">${esc(l)}</div>`:'<div class="gap"></div>').join('')}</div>`
+  :`<p class="mut mu-help">No lyrics found. You can paste them here.</p><textarea id="muPaste" placeholder="Paste the lyrics" style="min-height:140px"></textarea><div class="row"><button class="b sm" data-a="paste">Use these lyrics</button></div>`}
+  ${t.picks.length||t.lyrics?`<textarea id="muNote" placeholder="Why these lines? (optional)" style="min-height:60px;margin-top:10px">${esc(t.note||'')}</textarea>`:''}
+  <div class="mu-edit-l" ${t.lyrics?'':'hidden'}><button class="g sm" data-a="pastelyr">Replace the lyrics</button></div>`}
+/* ---- events ---- */
+$('#muGrid').onclick=e=>{const b=e.target.closest('.mt');if(!b)return;mSel=mSel==b.dataset.id?null:+b.dataset.id;renderMusic();if(mSel)$('#muHead').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#muHead').onclick=async e=>{const t=mFind(mSel);if(!t)return;const ln=e.target.closest('.ln');
+  if(ln){const l=mLines(t)[+ln.dataset.i].trim(),k=t.picks.indexOf(l);if(k>=0)t.picks.splice(k,1);else t.picks.push(l);t.u=Date.now();ln.classList.toggle('on',k<0);saveX();
+    const sc=document.scrollingElement.scrollTop;renderMusicPartial();return}
+  const a=e.target.dataset.a;if(!a)return;
+  if(a==='play')return playTrack(t.id);
+  if(a==='edit'){const x=$('#muEdit');x.style.display=x.style.display==='none'?'':'none';return}
+  if(a==='del'&&sure(e.target)){if(mPlaying==t.id&&mAudio){mAudio.pause();mAudio=null;mPlaying=null}await delV('m'+t.id);await delV('mc'+t.id);tomb(t.id);X.music=MUS().filter(x=>x.id!==t.id);mSel=null;saveX();renderMusic();return}
+  if(a==='save'){t.title=$('#meT').value.trim()||t.title;t.artist=$('#meA').value.trim();t.u=Date.now();saveX();return renderMusic()}
+  if(a==='art')return $('#meF').click();
+  if(a==='relook'){t.title=$('#meT').value.trim()||t.title;t.artist=$('#meA').value.trim();$('#muMsg').textContent='Looking…';const [r,ly]=await Promise.all([findArt(t.title,t.artist),findLyrics(t.title,t.artist)]);
+    if(r){t.art=r.art;t.album=r.album||t.album;const bl=await fetchBlob(r.art);if(bl)await putV('mc'+t.id,bl);delete mObj['c'+t.id]}if(ly)t.lyrics=ly;t.u=Date.now();saveX();$('#muMsg').textContent=r||ly?'':'Nothing found. Check the title and artist, or paste the lyrics.';return renderMusic()}
+  if(a==='paste'){const v=$('#muPaste').value.trim();if(!v)return;t.lyrics=v;t.u=Date.now();saveX();return renderMusic()}
+  if(a==='pastelyr'){t.lyrics='';t.picks=[];t.u=Date.now();saveX();return renderMusic()}};
+function renderMusicPartial(){const t=mFind(mSel);if(!t)return;const all=MUS().filter(x=>x.picks.length);
+  $('#muPicks').style.display=all.length?'':'none';renderMusicPicksOnly();
+  const card=$(`#muGrid .mt[data-id="${t.id}"]`);if(card){card.querySelector('em')&&card.querySelector('em').remove();if(t.picks.length)card.insertAdjacentHTML('beforeend',`<em>“${esc(t.picks[0])}”</em>`)}}
+function renderMusicPicksOnly(){const all=MUS().filter(t=>t.picks.length);
+  $('#muPicks').innerHTML=all.length?'<h2>Lines that are mine</h2>'+all.map(t=>`<figure class="mq"><div class="mq-c" data-cv="${t.id}"></div><blockquote>${t.picks.map(l=>`<p>${esc(l)}</p>`).join('')}${t.note?`<div class="mq-n">${esc(t.note)}</div>`:''}<figcaption>${esc(t.title)}${t.artist?' · '+esc(t.artist):''}</figcaption></blockquote></figure>`).join(''):'';paintCovers()}
+$('#muHead').oninput=e=>{if(e.target.id==='muNote'){const t=mFind(mSel);if(t){t.note=e.target.value;t.u=Date.now();clearTimeout(window._mn);window._mn=setTimeout(()=>{saveX();renderMusicPicksOnly()},500)}}};
+$('#muHead').onchange=async e=>{if(e.target.id==='meF'){const f=e.target.files[0],t=mFind(mSel);e.target.value='';if(!f||!t)return;await putV('mc'+t.id,f);delete mObj['c'+t.id];t.u=Date.now();saveX();renderMusic()}};
+/* drop or pick */
+const mdrop=$('#muDrop');mdrop.onclick=()=>$('#muF').click();mdrop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#muF').click()}};
+$('#muF').onchange=e=>{addSongs(e.target.files);e.target.value=''};
+['dragenter','dragover'].forEach(ev=>$('#music').addEventListener(ev,e=>{if([...(e.dataTransfer?.items||[])].some(i=>i.kind==='file')){e.preventDefault();mdrop.classList.add('over')}}));
+['dragleave','drop'].forEach(ev=>$('#music').addEventListener(ev,e=>{mdrop.classList.remove('over');if(ev==='drop'&&e.dataTransfer?.files?.length){e.preventDefault();e.stopPropagation();addSongs(e.dataTransfer.files)}}));
