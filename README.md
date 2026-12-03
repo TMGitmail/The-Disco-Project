@@ -100,3 +100,12 @@ After changing files run `python3 build-single.py`: it rebuilds the single-file 
 - **Music tab** (`js/music.js`, `css/music.css`) replaces the old "My music" player: drop in songs (mp3, m4a, wav...), title/artist/album/embedded cover/lyrics are read from the ID3 tags, the album cover is looked up on iTunes (the same official artwork Spotify shows; no key needed) and lyrics on lrclib.net, you tap the lyric lines that are yours (shown on top as "Lines that are mine" with the cover and an optional note). Audio and covers live in IndexedDB (`m<id>`, `mc<id>`), the text part in `X.music` (synced as the 8th doc `music`).
 - Videos: entries up to 5 minutes; recording auto-stops at 5:00; any past day can be chosen.
 - Journey chart covers every day since the start; Thought Cabinet: solution any time, active/inactive replaces Forget.
+
+## v22: media in the cloud
+- `js/video-storage.js` now wraps IndexedDB with cloud hooks: `putV` also uploads, `getV` falls back to downloading, `delV` also removes. Needs the private bucket `media` (run `supabase-media.sql` once in Supabase). Works only on the real website after signing in (not in the Claude artifact, which blocks outside requests). Toggle in Journey → Sync across your devices.
+
+## v23
+- Cloud now keeps only the cover pictures of video entries (`th<id>`); videos, music and recordings stay on the device. Calendar tiles look the same everywhere; opening a video that lives on another device says so.
+- Video editor: "Also save the cut clip to my computer" (remembered); the viewer's Download button still works.
+- Journey: "Fill in a past day" under the weather chart sets a day's overall mood (replaces that day's check-ins).
+- New **Red Flags** tab (`js/flags.js`, `css/flags.css`, `X.flags`, synced as 9th doc `flags`) under a "Looking back" umbrella tab with Things Before You; hover (or tap on phones) to choose. Quoted “thoughts” become list points, new points go at the bottom, and a button reminds you of a random one.

@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="css/diary.css">
 <link rel="stylesheet" href="css/thoughts.css">
 <link rel="stylesheet" href="css/music.css">
+<link rel="stylesheet" href="css/argue.css">
+<link rel="stylesheet" href="css/flags.css">
 <link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
@@ -33,13 +35,14 @@
   <button data-t="light">Thought Cabinet</button>
   <button data-t="rest">Rest</button>
   <button data-t="letters">Unsent letters</button>
-  <button data-t="before">Things Before You</button>
+  <button data-g="1" id="navG" aria-haspopup="true">Looking back ▾</button>
   <button data-t="music">Music</button>
   <button data-t="journey">Journey</button>
   <div class="brk"></div>
   <button id="mt">♪ Music off</button>
   <button id="fs" hidden>⛶ Full screen</button><button id="inst" hidden>⬇ Install app</button><span id="syncMsg" class="mut" style="align-self:center"></span>
 </nav>
+<div id="navdd" hidden><button data-t="before">Things Before You</button><button data-t="flags">Red Flags</button></div>
 <main>
   <section id="home" class="on">
     <div class="card" style="text-align:center">
@@ -83,7 +86,7 @@
         <label class="ed-line"><span>Length</span><input type="range" id="edL" min="5" max="20" value="12"><b id="edLv"></b></label>
         <div class="ed-cover"><canvas id="edTh" width="480" height="270"></canvas>
           <div><div class="ed-line" style="margin:0 0 8px"><span>Cover</span></div><input type="range" id="edC" min="0" max="100" value="50"><div class="row"><button class="g sm" id="edOwn">Use my own image</button><input type="file" id="edOwnF" accept="image/*" hidden></div></div></div>
-        <div class="row"><label class="ed-chk"><input type="checkbox" id="edMute"> Mute the sound</label><label class="ed-chk" id="edWholeL" style="display:none"><input type="checkbox" id="edWhole"> Keep the whole video instead</label></div>
+        <div class="row"><label class="ed-chk"><input type="checkbox" id="edMute"> Mute the sound</label><label class="ed-chk"><input type="checkbox" id="edDl"> Also save the cut clip to my computer</label><label class="ed-chk" id="edWholeL" style="display:none"><input type="checkbox" id="edWhole"> Keep the whole video instead</label></div>
         <div class="ed-grid"><label>Day (pick an older day to add it back in time)<input type="date" id="edD"></label><label>Title (optional)<input type="text" id="edT" maxlength="60" placeholder="e.g. First good morning"></label></div>
         <textarea id="edN" placeholder="A few words about this day (optional)" style="min-height:70px;margin-top:8px"></textarea>
         <div id="edProg" style="display:none"><div class="bar"><i id="edBar"></i></div><div class="mut" id="edProgT"></div></div>
@@ -155,6 +158,14 @@
       <div class="row"><button class="b" id="seal">Put away</button></div><div class="hand" id="lmsg" style="margin-top:8px"></div></div>
     <div class="card" id="shelfCard"><h2>Your shelf</h2><p class="mut" id="shelfHint" style="margin-top:0"></p><div id="shelf"></div><details id="lall" style="margin-top:10px;display:none"><summary class="mut" style="cursor:pointer">See all letters as a list</summary><div id="llist2" class="row" style="flex-direction:column;align-items:stretch"></div></details></div>
   </section>
+  <section id="flags">
+    <div class="card"><h2>Red Flags</h2><p class="mut" style="margin-top:0">The moments that felt wrong at the time, kept in one honest list so you don’t have to argue with your own memory.</p>
+      <div class="row"><button class="b" id="rfRemind">Remind me of a time I felt bad around them</button></div><div id="rfRem" style="margin-top:12px"></div></div>
+    <div class="card"><h2>Add to the list</h2><p class="mut" style="margin-top:0">Write or paste. Put each separate thought in “quotation marks” and I turn each one into its own point. With no quotation marks, everything you write becomes one point. New points are added at the bottom.</p>
+      <textarea id="rfT" placeholder="“He laughed when I said it hurt.” “Every time I cried, the topic changed to him.”" style="min-height:110px"></textarea>
+      <div class="row" style="margin-top:8px"><label class="mut">When was it? (optional) <input type="date" id="rfD" style="width:auto"></label><button class="b" id="rfAdd">Add to the list</button></div><div class="hand" id="rfMsg" style="margin-top:6px"></div></div>
+    <div class="card"><h2>The list</h2><ul id="rfList" class="rflist"></ul></div>
+  </section>
   <section id="before">
     <div class="card"><h2>Things Before You</h2><p class="mut" style="margin-top:0">Small, true, lovely things that happened to you before you ever met them. You were already a whole person with a whole life. One day can hold as many little stories as you like. A few lines each is plenty.</p>
       <div class="row"><input type="date" id="pb-d" title="The day it happened" style="width:auto"></div>
@@ -188,14 +199,17 @@
     <div class="card" id="muPicks" style="display:none"></div>
   </section>
   <section id="journey">
-    <div class="card"><h2>Inner weather over time</h2><p class="mut" style="margin-top:0">Every day since you started, left to right. One point per day with check-ins: the average of that day’s check-ins. Dashed lines cross days you skipped.</p><div id="chart"></div><p class="mut" id="trend"></p></div>
+    <div class="card"><h2>Inner weather over time</h2><p class="mut" style="margin-top:0">Every day since you started, left to right. One point per day with check-ins: the average of that day’s check-ins. Dashed lines cross days you skipped.</p><div id="chart"></div>
+      <details class="wxpast" id="wxPast"><summary>Fill in a past day</summary><p class="mut" style="margin:8px 0">Missed a day? Pick it and say what the weather was like inside you, overall. It replaces that day’s check-ins.</p><div class="row"><input type="date" id="wxPD" style="width:auto"><div id="wxPW" class="row" style="gap:6px"></div></div><div class="mut" id="wxPM" style="margin-top:6px"></div></details><p class="mut" id="trend"></p></div>
     <div class="card"><h2>Milestones</h2><div class="grid" id="ms"></div></div>
-    <div class="card" id="cloudCard" style="display:none"><h2>Sync across your devices</h2><p class="mut" style="margin-top:0">Create an account once, sign in on each device, and your journey (text only, not videos) follows you between your phone and laptop. It stays signed in. It’s kept in a private space that only your account can open.</p>
+    <div class="card" id="cloudCard" style="display:none"><h2>Sync across your devices</h2><p class="mut" style="margin-top:0">Create an account once, sign in on each device, and your journey (text, the cover pictures of your video entries and your voice recordings; the videos themselves stay on your device) follows you between your phone and laptop. It stays signed in. It’s kept in a private space that only your account can open.</p>
       <div id="cloudOut"><input type="email" id="cEmail" placeholder="you@example.com" autocomplete="email" style="width:100%;margin-bottom:8px"><input type="password" id="cPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" style="width:100%">
         <div class="row"><button class="b" id="cIn">Sign in</button><button class="g" id="cNew">Create account</button><button class="g" id="cSend">Email me a link instead</button></div></div>
       <div id="cloudIn" style="display:none"><div id="cloudWho" class="hand"></div><div class="row"><button class="g" id="cNow">Sync now</button><button class="g" id="cOut">Sign out</button></div>
         <p class="mut" style="margin:12px 0 6px">Set (or change) a password so you can sign in on your phone too:</p>
         <div class="row"><input type="password" id="cNewPass" placeholder="New password (at least 8 characters)" autocomplete="new-password" style="flex:1 1 200px"><button class="g" id="cSetPass">Save password</button></div></div>
+      <label class="ed-chk" style="display:block;margin-top:12px"><input type="checkbox" id="cMedia" checked> Keep the cover pictures of my video entries and my voice recordings in my private cloud, so they show up on every device (the videos and music files stay on the device that holds them)</label>
+        <div class="mut" id="cMediaMsg" style="margin-top:4px"></div>
       <div class="mut" id="cloudMsg" style="margin-top:6px"></div></div>
     <div class="card"><h2>What you’ve done so far</h2><div class="grid" id="stats"></div></div>
     <div class="card"><h2>Keep your journey safe</h2><p class="mut" style="margin-top:0">Everything you write lives privately in this browser, on this device. Make a backup file now and then, or use it to move your journey to a new phone or laptop. (Recorded videos stay on the device that made them and aren’t part of the file.)</p>
@@ -210,6 +224,7 @@
 
 <button class="b fab" id="hard">I’m having a hard moment</button>
 <div id="toast"></div>
+<div id="arg" hidden><div class="ag-box"><div class="ag-top"><div><small>Internal argument</small><h2 id="agTitle"></h2><div id="agQuote"></div></div><button type="button" id="agX">Close</button></div><div class="ag-sc"><div id="agLog"></div><div id="agAct" style="margin-top:12px"></div></div></div></div>
 <div id="vv" hidden><div class="vsheet" id="vsheet"></div></div>
 <div id="lview" hidden><div class="lsheet" id="lsheet"></div></div>
 <div id="sos">
@@ -239,9 +254,11 @@
 <script src="js/writing.js"></script>
 <script src="js/cabinet.js"></script>
 <script src="js/thoughts.js"></script>
+<script src="js/argue.js"></script>
 <script src="js/rest.js"></script>
 <script src="js/letters.js"></script>
 <script src="js/music.js"></script>
+<script src="js/flags.js"></script>
 <script src="js/journey.js"></script>
 <script src="js/before.js"></script>
 <script src="js/quotes-data.js"></script>

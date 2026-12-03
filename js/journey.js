@@ -51,3 +51,12 @@ function renderJourney(){
   $('#ms').innerHTML=MS.map(m=>`<div class="stamp${d>=m[0]?' on':''}"><b>${m[1]}</b><span class="mut">${d>=m[0]?m[2]:'Still ahead'}</span></div>`).join('');
   $('#stats').innerHTML=[['Pages written',S.writes.length],['Video diaries',S.vids.length],['Small lights',X.thanks.length],['Thoughts in the cabinet',X.thoughts.filter(t=>!t.off).length],['Solutions written',X.thoughts.filter(t=>t.sd).length],['Things you already know',lights().length],['Things before you',X.before.length]].map(s=>`<div class="stamp on"><b>${s[1]}</b><span class="mut">${s[0]}</span></div>`).join('');
 }
+
+/* fill in a past day with its overall mood */
+(function(){const d=$('#wxPD');if(!d)return;$('#wxPW').innerHTML=WX.map((w,i)=>`<button class="chip wxc" data-w="${i}" style="--c:${WC[i]}">${WS[i]}</button>`).join('');
+  const show=()=>{const v=d.value,w=X.weather.find(x=>x.d===v);$$('#wxPW .chip').forEach((c,i)=>c.classList.toggle('on',!!w&&Math.round(wxAvg(w))===i));$('#wxPM').textContent=!v?'Choose the day first.':w?'That day is saved as '+WN[Math.round(wxAvg(w))].toLowerCase()+' ('+wxCs(w).length+' check-in'+(wxCs(w).length>1?'s':'')+'). Pick another to change it.':'Nothing saved for that day yet.'};
+  d.max=today();d.onchange=show;
+  $('#wxPW').onclick=e=>{const k=e.target.dataset.w;if(k==null)return;const v=d.value;if(!v){$('#wxPM').textContent='Choose the day first.';return}if(v>today()){$('#wxPM').textContent='That day hasn’t happened yet.';return}
+    const old=X.weather.find(x=>x.d===v);if(old)wxCs(old).forEach(x=>typeof tomb==='function'&&tomb(x.t));
+    const t=new Date(v+'T12:00').getTime()+Math.floor(Math.random()*59000)+500;
+    X.weather=X.weather.filter(x=>x.d!==v);X.weather.push({d:v,c:[{t,v:+k}],v:+k});X.weather.sort((a,b)=>a.d<b.d?-1:1);saveX();show();renderJourney();if(v===today())markWx();$('#wxPM').textContent='Saved: '+new Date(v+'T12:00').toLocaleDateString('en',{day:'numeric',month:'long'})+' was '+WN[+k].toLowerCase()+'.'}})();
