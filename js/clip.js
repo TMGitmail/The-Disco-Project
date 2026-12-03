@@ -85,6 +85,7 @@ $('#edSave').onclick=async()=>{if(!E||E.busy)return;E.busy=true;const e0=E;$('#e
       if(!clip)return;dur=Math.round(E.len)}
     const cover=await thumbBlob(),id=Date.now(),d=$('#edD').value||E.date,title=$('#edT').value.trim(),text=$('#edN').value.trim();
     await putV(id,clip);if(cover)await putV('th'+id,cover);
+    ls.set('hp_eddl',$('#edDl').checked?1:0);if($('#edDl').checked)try{saveText(clip,'diary-'+d+(/mp4/.test(clip.type)?'.mp4':'.webm'))}catch(x){}
     S.vids.unshift({id,d,title,text,dur,clip:1});S.vids.sort((a,b)=>b.id-a.id);
     const found=typeof strongIn==='function'?strongIn(text).filter(s=>!S.own.some(o=>o.text===s)):[];
     found.forEach((s,i)=>S.own.unshift({id:id+i,text:s,src:'from your video diary'}));
@@ -104,3 +105,5 @@ let dc=0;addEventListener('dragenter',e=>{if(hasFiles(e)){dc++;drop.classList.ad
 addEventListener('dragleave',e=>{if(hasFiles(e)&&--dc<=0){dc=0;drop.classList.remove('over')}});
 addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
 addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dc=0;drop.classList.remove('over');const f=[...e.dataTransfer.files].find(okFile);f?takeFile(f):($('#upMsg').textContent='That doesn’t look like a video file.')});
+
+$('#edDl').checked=ls.get('hp_eddl',0)==1;

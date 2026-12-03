@@ -49,7 +49,7 @@ async function showVV(){const v=vvList[vvI];if(!v)return closeVV();const d=entD(
   calY=+d.slice(0,4);calM=+d.slice(5,7)-1;renderCal();
   const b=await getV(v.id);if(vvList[vvI]!==v)return;const vv=$('#vvid');
   if(b){vvUrl=URL.createObjectURL(b);vv.src=vvUrl;vv.onloadedmetadata=()=>fixDur(vv);vv.play().catch(()=>{})}
-  else{const th=await thumbOf(v);$('#vbox').innerHTML=(th?`<img src="${th}" alt="">`:'')+`<div class="vmiss mut">${v.novid?'This video was too large to keep in the browser.':'The video itself lives on the device that recorded it.'}</div>`;$('#vDl').style.display='none'}}
+  else{const th=await thumbOf(v);$('#vbox').innerHTML=(th?`<img src="${th}" alt="">`:'')+`<div class="vmiss mut">${v.novid?'This video was too large to keep in the browser.':'The video itself stays on the device that holds it. Only its cover travels with you.'}</div>`;$('#vDl').style.display='none'}}
 function closeVV(){const vv=$('#vvid');vv&&vv.pause();if(vvUrl){URL.revokeObjectURL(vvUrl);vvUrl=null}$('#vv').hidden=true;document.body.classList.remove('lvopen');$('#vsheet').innerHTML=''}
 $('#vv').onclick=async e=>{const t=e.target;if(t.id==='vv'||t.id==='vClose')return closeVV();
   if(t.id==='vPrev'&&vvI>0){vvI--;showVV()}if(t.id==='vNext'&&vvI<vvList.length-1){vvI++;showVV()}

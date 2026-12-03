@@ -1,0 +1,14 @@
+/* Looking back dropdown + Red Flags list + fill-in-a-past-day */
+#navdd{position:fixed;z-index:80;display:flex;flex-direction:column;min-width:200px;background:#0e0d14;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#navdd[hidden]{display:none}
+#navdd button{font:inherit;text-align:left;padding:11px 16px;background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
+#navdd button:last-child{border-bottom:0}#navdd button:hover,#navdd button.on{background:linear-gradient(#b4502f,#8f3a24)}
+.rflist{list-style:disc;margin:0;padding-left:22px}
+.rflist li{margin:0 0 12px;padding-left:4px;line-height:1.4}.rflist li::marker{color:var(--acc)}
+.rft{font-size:18px}.rfm{display:block;font-size:12px;letter-spacing:.06em;margin-top:2px}
+.rfb{display:flex;gap:6px;margin-top:4px;opacity:.55}.rflist li:hover .rfb,.rflist li:focus-within .rfb{opacity:1}
+.rfe{list-style:none;margin-left:-22px}.rfe textarea{min-height:80px;width:100%}
+.rfempty{list-style:none;margin-left:-22px}
+.rfq{font-family:'Caveat',cursive;font-size:27px;line-height:1.15}
+.wxpast{margin:12px 0 4px}.wxpast>summary{cursor:pointer;opacity:.85;letter-spacing:.04em}
+@media(hover:none){.rfb{opacity:1}}
