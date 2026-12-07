@@ -28,11 +28,15 @@ function guessName(fn){let n=fn.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/_/g,' '
 /* ---- lookups: cover from iTunes (the same official album art), lyrics from lrclib ---- */
 function jsonp(u){return new Promise((ok,no)=>{const cb='_mj'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');
   const cl=()=>{clearTimeout(t);delete window[cb];s.remove()},t=setTimeout(()=>{cl();no()},8000);window[cb]=d=>{cl();ok(d)};s.onerror=()=>{cl();no()};s.src=u+'&callback='+cb;document.head.appendChild(s)})}
-async function findArt(title,artist){try{const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=5&term='+encodeURIComponent((artist+' '+title).trim()));
-  const r=(d.results||[]).find(x=>x.artworkUrl100);return r?{art:r.artworkUrl100.replace(/\/\d+x\d+bb/,'/600x600bb'),album:r.collectionName,artist:r.artistName,title:r.trackName}:null}catch(e){return null}}
+const nrm=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\b(feat|ft)\b.*$/,' ').replace(/\s-\s.*(remaster|version|mix|edit|live|mono|stereo).*$/,' ').replace(/[^a-z0-9]+/g,' ').trim();
+const sameT=(a,b)=>{a=nrm(a);b=nrm(b);return !!a&&!!b&&(a===b)};
+const sameA=(a,b)=>{a=nrm(a);b=nrm(b);return !a||!b||a.includes(b)||b.includes(a)};
+/* only an exact title match (and the same artist, if we know it) is accepted: we never guess another song */
+async function findArt(title,artist){try{const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=25&term='+encodeURIComponent((artist+' '+title).trim()));
+  const r=(d.results||[]).find(x=>x.artworkUrl100&&sameT(x.trackName,title)&&sameA(x.artistName,artist));return r?{art:r.artworkUrl100.replace(/\/\d+x\d+bb/,'/600x600bb'),album:r.collectionName,artist:r.artistName,title:r.trackName}:null}catch(e){return null}}
 async function findLyrics(title,artist){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
   const r=await fetch('https://lrclib.net/api/search?track_name='+encodeURIComponent(title)+(artist?'&artist_name='+encodeURIComponent(artist):''),{signal:c.signal});clearTimeout(t);
-  const a=await r.json(),x=(a||[]).find(z=>z.plainLyrics);return x?x.plainLyrics:''}catch(e){return ''}}
+  const a=await r.json(),x=(a||[]).find(z=>z.plainLyrics&&sameT(z.trackName,title)&&sameA(z.artistName,artist));return x?x.plainLyrics:''}catch(e){return ''}}
 async function fetchBlob(u){try{const r=await fetch(u);if(!r.ok)return null;return await r.blob()}catch(e){return null}}
 /* ---- adding songs ---- */
 const isAudio=f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|opus|flac|webm)$/i.test(f.name);
@@ -43,7 +47,7 @@ async function addSongs(files){const fl=[...files].filter(isAudio);const msg=$('
     MUS().unshift(t);saveX();renderMusic();
     msg.textContent='Looking for the cover and the lyrics of “'+t.title+'”…';
     const [a,ly]=await Promise.all([findArt(t.title,t.artist),t.lyrics?'':findLyrics(t.title,t.artist)]);
-    if(a){t.art=a.art;if(!t.album)t.album=a.album||'';if(!t.artist)t.artist=a.artist||'';const bl=await fetchBlob(a.art);if(bl){await putV('mc'+id,bl);t.artLocal=1}}
+    if(a){if(!t.album)t.album=a.album||'';if(!t.artist)t.artist=a.artist||'';if(!tg.cover){t.art=a.art;const bl=await fetchBlob(a.art);if(bl){await putV('mc'+id,bl);t.artLocal=1}}}
     if(ly)t.lyrics=ly;t.u=Date.now();saveX();renderMusic()}
   msg.textContent='';}
 /* ---- adding a Spotify / YouTube link: title and cover from oEmbed, then the same lookups ---- */
@@ -60,8 +64,9 @@ async function addLink(){const msg=$('#muMsg'),inp=$('#muLink'),u=inp.value.trim
   if(!d){msg.textContent='I couldn’t reach Spotify or YouTube from here. The preview inside Claude blocks outside requests; on your own website the title, cover and lyrics are found by themselves. For now, type the title and artist below and save.';const x=$('#muEdit');if(x)x.style.display=''}
   else{msg.textContent='Looking for the cover and the lyrics of “'+t.title+'”…';
     const [a,ly]=await Promise.all([findArt(t.title,t.artist),findLyrics(t.title,t.artist)]);
-    if(a){if(!t.artist||kind==='spotify')t.artist=t.artist||a.artist||'';t.album=a.album||'';t.art=a.art;const bl=await fetchBlob(a.art);if(bl)await putV('mc'+id,bl)}
-    else if(t.art){const bl=await fetchBlob(t.art);if(bl)await putV('mc'+id,bl)}
+    /* the cover and title that the link itself gave stay; the lookup only fills what is still empty */
+    if(t.art){const bl=await fetchBlob(t.art);if(bl)await putV('mc'+id,bl)}
+    if(a){if(!t.artist)t.artist=a.artist||'';if(!t.album)t.album=a.album||'';if(!t.art){t.art=a.art;const bl=await fetchBlob(a.art);if(bl)await putV('mc'+id,bl)}}
     if(ly)t.lyrics=ly;t.u=Date.now();saveX();renderMusic();msg.textContent=a||ly||t.art?'':'Nothing found for that link. Check the title and artist under Edit details.'}}
 $('#muLinkGo').onclick=addLink;$('#muLink').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addLink()}};
 /* ---- covers ---- */
