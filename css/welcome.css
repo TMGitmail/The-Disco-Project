@@ -1,0 +1,11 @@
+#welcome{position:fixed;inset:0;z-index:90;background:rgba(7,6,11,.86);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+#welcome[hidden]{display:none}
+.wl-box{width:min(520px,100%);max-height:calc(100vh - 28px);overflow-y:auto;background:#14121c;color:#eee5da;border:1px solid var(--line);padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6);-webkit-overflow-scrolling:touch}
+.wl-box small{letter-spacing:.2em;text-transform:uppercase;opacity:.55;font-size:12px}
+.wl-box h2{margin:4px 0 10px;font-size:26px}
+.wl-box p{margin:0 0 12px;line-height:1.45}
+.wl-box ul{margin:0 0 14px;padding:0;list-style:none}
+.wl-box li{padding:6px 0 6px 14px;border-left:2px solid var(--acc);margin-bottom:6px;line-height:1.35}
+.wl-box li b{font-weight:600}
+.wl-note{font-size:13px;opacity:.7}
+.wl-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}

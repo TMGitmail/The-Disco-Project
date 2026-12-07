@@ -18,8 +18,8 @@ function cloudSoon(){if(!cuser)return;clearTimeout(cTimer);cTimer=setTimeout(()=
 async function cloudInit(){
   if(!CLOUD.url||!/^https?:$/.test(location.protocol)||window.top!==window)return renderCloud();
   try{await loadScript('vendor/supabase.js');SB=supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null;return renderCloud()}
-  SB.auth.onAuthStateChange((ev,s)=>{const was=cuser;cuser=(s&&s.user)||null;renderCloud();if(cuser&&!was){cloudSync();setTimeout(()=>{typeof refreshAll==='function'&&refreshAll()},4000)}});
-  const {data}=await SB.auth.getSession();cuser=(data.session&&data.session.user)||null;renderCloud();if(cuser){cKeep();cloudSync()}
+  SB.auth.onAuthStateChange((ev,s)=>{const was=cuser;cuser=(s&&s.user)||null;renderCloud();if(cuser&&typeof welcomeHide==='function')welcomeHide();if(cuser&&!was){cloudSync();setTimeout(()=>{typeof refreshAll==='function'&&refreshAll()},4000)}});
+  const {data}=await SB.auth.getSession();cuser=(data.session&&data.session.user)||null;renderCloud();if(cuser){cKeep();cloudSync()}else if(typeof welcomeMaybe==='function')welcomeMaybe()
   addEventListener('online',cloudSoon);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSoon()});setInterval(()=>{if(!document.hidden)cloudSync()},90000)}
 const cCreds=()=>{const m=$('#cEmail').value.trim(),p=$('#cPass').value;if(!/.+@.+\..+/.test(m)){cui('Type your e-mail address first.');return null}return{email:m,password:p}};
 $('#cIn').onclick=async()=>{const k=cCreds();if(!k)return;if(!k.password){cui('Type your password.');return}cui('Signing in…');
