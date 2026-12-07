@@ -1,5 +1,8 @@
-/* Red Flags: a plain list of moments that felt wrong. Each flag: {id,text,d (added),w (when it happened, optional),u}.
-   Text in “quotation marks” becomes separate points; without quotes the whole text is one point. New points go at the bottom. */
+/* Red Flags: a plain list of moments that felt wrong. Each flag: {id,text,d (added),w (when it happened, optional),u}. New points go at the bottom. */
+/* A dash list (like a note from your phone) becomes one point per dash, with wrapped lines joined to their point; otherwise “quoted” bits become points; otherwise the whole text is one point. */
+const rfSplit=t=>{const L=t.replace(/\r/g,'').split('\n'),bul=/^\s*([-–—•*·])\s+/;
+  if(L.some(l=>bul.test(l))){const o=[];let on=false;for(const l of L){if(bul.test(l)){o.push(l.replace(bul,'').trim());on=true}else if(on&&l.trim())o[o.length-1]+=' '+l.trim()}return o.filter(Boolean)}
+  const q=rfPick(t);return q.length?q:[t.replace(/\s+/g,' ').trim()]};
 const rfPick=t=>{const out=[],re=/[“"„]([^“”"„]+)[”"]/g;let m;while((m=re.exec(t)))out.push(m[1].trim());return out.filter(Boolean)};
 let rfEdit=null,rfLast=null;
 const rfWhen=f=>f.w?new Date(f.w+'T12:00').toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'}):'';
@@ -11,7 +14,7 @@ function rfRemind(){const F=X.flags;if(!F.length){$('#rfRem').innerHTML='<p clas
   let f;do f=F[Math.floor(Math.random()*F.length)];while(F.length>1&&f.id===rfLast);rfLast=f.id;
   $('#rfRem').innerHTML=vcard('HALF LIGHT','Passive',`<span class="rfq">“${esc(f.text)}”</span>`,`<div class="vtag" style="margin-top:8px">${rfWhen(f)?esc(rfWhen(f)):'you wrote this on '+esc(fmt(f.d))}. It was real, and you felt it for a reason. <button class="g sm" id="rfAgain" style="margin-left:6px">Another one</button></div>`)}
 $('#rfAdd').onclick=()=>{const t=$('#rfT').value.trim();if(!t){$('#rfMsg').textContent='Write something first.';return}
-  const parts=rfPick(t),items=parts.length?parts:[t.replace(/\s+/g,' ')],w=$('#rfD').value||'',now=Date.now();
+  const items=rfSplit(t),w=$('#rfD').value||'',now=Date.now();
   items.forEach((x,i)=>X.flags.push({id:now+i,text:x,d:today(),w,u:now}));saveX();$('#rfT').value='';$('#rfD').value='';
   $('#rfMsg').textContent=items.length>1?items.length+' points added to the list.':'Added to the list.';renderFlags();const l=$('#rfList').lastElementChild;l&&l.scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('#rfRemind').onclick=rfRemind;

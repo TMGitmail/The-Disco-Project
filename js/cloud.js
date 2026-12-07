@@ -36,7 +36,7 @@ $('#cSetPass').onclick=async()=>{const p=$('#cNewPass').value;if(p.length<8){cui
 $('#cNow').onclick=()=>cloudSync();
 $('#cOut').onclick=async()=>{await SB.auth.signOut();cuser=null;cLast='';renderCloud();cui('Signed out. Your journey stays on this device.')};
 /* ---- videos, music and recordings: kept in the private Supabase Storage bucket "media" (folder = your user id) ---- */
-const cKey=k=>/^(th|r)\d/.test(String(k)); /* to the cloud go the cover pictures of video entries (th<id>) and your voice recordings (r<id>); the videos and music files stay on the device */
+const cKey=k=>/^(th|r|p)\d/.test(String(k)); /* to the cloud go the cover pictures of video entries (th<id>) and your voice recordings (r<id>); the videos and music files stay on the device */
 const cMediaOn=()=>ls.get('hp_cmedia',1)!==0&&ls.get('hp_cmedia',1)!==false;
 const cMediaMsg=m=>{const e=$('#cMediaMsg');if(e)e.textContent=m};
 function cMediaErr(e){const m=(e&&(e.message||e.error))||String(e);cMediaMsg(/bucket/i.test(m)&&/not found/i.test(m)?'The cloud bucket “media” does not exist yet. Create it once in Supabase (see supabase-media.sql in the project).':'Cloud copy paused: '+m)}

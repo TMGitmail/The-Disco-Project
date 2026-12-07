@@ -4,15 +4,15 @@ const TOMB=ls.get('hp_del',[]);
 const tomb=id=>{TOMB.push(+id);ls.set('hp_del',TOMB);syncSoon()};
 let DB=null,UID=null,pt,lastSent='',ready=0;
 const col=()=>DB.collection('data/users/'+UID);
-const snap=()=>({core:{start:S.start,startT:ls.get('hp_startT',0),hidden:S.hidden,sk:X.sk,care:X.care,thanks:X.thanks,weather:X.weather,del:TOMB},writes:{a:S.writes},vids:{a:S.vids},own:{a:S.own},letters:{a:X.letters},before:{a:X.before},thoughts:{a:X.thoughts},music:{a:X.music},flags:{a:X.flags}});
+const snap=()=>({core:{start:S.start,startT:ls.get('hp_startT',0),hidden:S.hidden,sk:X.sk,care:X.care,thanks:X.thanks,weather:X.weather,del:TOMB},writes:{a:S.writes},vids:{a:S.vids},own:{a:S.own},letters:{a:X.letters},before:{a:X.before},thoughts:{a:X.thoughts},music:{a:X.music},flags:{a:X.flags},me:{a:X.me}});
 const uni=(a,b)=>{const m=new Map();[...(b||[]),...(a||[])].forEach(x=>m.set(x.id,x));return[...m.values()]};
 const mergeU=(a,b)=>{const m=new Map();[...(b||[]),...(a||[])].forEach(x=>{const o=m.get(x.id);if(!o||(x.u||0)>=(o.u||0))m.set(x.id,x)});return[...m.values()]};
 const alive=a=>a.filter(x=>!TOMB.includes(x.id));
 const ui=msg=>{const e=$('#syncMsg');if(e)e.textContent=msg};
-function syncSoon(){typeof cloudSoon==='function'&&cloudSoon();if(!DB||ready<9)return;clearTimeout(pt);pt=setTimeout(push,900)}
+function syncSoon(){typeof cloudSoon==='function'&&cloudSoon();if(!DB||ready<10)return;clearTimeout(pt);pt=setTimeout(push,900)}
 async function push(){const k=snap(),h=JSON.stringify(k);if(h===lastSent)return;lastSent=h;
   try{await Promise.all(Object.entries(k).map(([n,v])=>col().doc(n).set(v)));ui('☁ Synced')}catch(e){lastSent='';ui('☁ Sync paused')}}
-function refreshAll(){renderHome();renderV();renderW();renderCare();renderJar();markWx();renderLight();renderLetters();renderJourney();renderBefore();renderHomeBefore();renderTC();typeof renderMusic==="function"&&renderMusic();typeof renderFlags==="function"&&renderFlags()}
+function refreshAll(){renderHome();renderV();renderW();renderCare();renderJar();markWx();renderLight();renderLetters();renderJourney();renderBefore();renderHomeBefore();renderTC();typeof renderMusic==="function"&&renderMusic();typeof renderFlags==="function"&&renderFlags();typeof renderMe==="function"&&renderMe()}
 function pull(n,d){const before=JSON.stringify(snap());
   if(n==='core'){(d.del||[]).forEach(i=>{if(!TOMB.includes(i))TOMB.push(i)});ls.set('hp_del',TOMB);
     S.hidden=[...new Set([...S.hidden,...(d.hidden||[])])];X.sk={...(d.sk||{}),...X.sk};
@@ -28,10 +28,11 @@ function pull(n,d){const before=JSON.stringify(snap());
   if(n==='thoughts')X.thoughts=mergeU(X.thoughts,d.a);
   if(n==='music')X.music=mergeU(X.music,d.a);
   if(n==='flags')X.flags=mergeU(X.flags,d.a);
-  S.writes=alive(S.writes);S.vids=alive(S.vids);S.own=alive(S.own);X.letters=alive(X.letters);X.before=alive(X.before);X.thoughts=alive(X.thoughts);X.music=alive(X.music);X.flags=alive(X.flags);X.thanks=alive(X.thanks);
+  if(n==='me')X.me=mergeU(X.me,d.a);
+  S.writes=alive(S.writes);S.vids=alive(S.vids);S.own=alive(S.own);X.letters=alive(X.letters);X.before=alive(X.before);X.thoughts=alive(X.thoughts);X.music=alive(X.music);X.flags=alive(X.flags);X.me=alive(X.me);X.thanks=alive(X.thanks);
   if(JSON.stringify(snap())!==before){save();saveX();refreshAll()}}
 (async()=>{try{const c=window.claude;if(!c||!c.use)return;
   const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;
   UID=await user.id();if(!UID)return;DB=db;ui('☁ Connecting…');
   const t=setTimeout(()=>ui('☁ Sync unavailable'),10000);
-  ['core','writes','vids','own','letters','before','thoughts','music','flags'].forEach(n=>col().doc(n).onSnapshot(s=>{clearTimeout(t);ready++;if(s.exists)pull(n,s.data());ui('☁ Synced');syncSoon()},()=>ui('☁ Sync unavailable')))}catch(e){}})();
+  ['core','writes','vids','own','letters','before','thoughts','music','flags','me'].forEach(n=>col().doc(n).onSnapshot(s=>{clearTimeout(t);ready++;if(s.exists)pull(n,s.data());ui('☁ Synced');syncSoon()},()=>ui('☁ Sync unavailable')))}catch(e){}})();

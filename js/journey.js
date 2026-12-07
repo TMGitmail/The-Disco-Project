@@ -10,10 +10,10 @@ function mergeWx(a,b){const m=new Map();[...a,...b].forEach(w=>{const o=m.get(w.
   return[...m.values()].sort((x,y)=>x.d<y.d?-1:1)}
 const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 function markWx(){const t=X.weather.find(w=>w.d===today()),cs=t?wxCs(t):[];
-  if(!cs.length){$$('#wx .chip').forEach(c=>c.classList.remove('on'));$('#wxMsg').textContent='How’s the weather inside you right now? Check in as often as you like. The day’s weather becomes the average.';$('#wxLog').innerHTML='';return}
+  if(!cs.length){$$('#wx .chip').forEach(c=>c.classList.remove('on'));$('#wxMsg').textContent='How’s the weather inside you?';$('#wxLog').innerHTML='';return}
   const avg=cs.reduce((s,x)=>s+x.v,0)/cs.length,r=Math.round(avg);
   $$('#wx .chip').forEach((c,i)=>c.classList.toggle('on',i===r));
-  $('#wxMsg').textContent=`Today so far, inside: ${WN[r].toLowerCase()} (${cs.length} check-in${cs.length>1?'s':''}). Thank you for noticing.`;
+  $('#wxMsg').textContent=`Inside today: ${WN[r].toLowerCase()} · ${cs.length}×`;
   $('#wxLog').innerHTML=cs.map(x=>`${hhmm(x.t)} ${WX[x.v]}`).join(' · ')+' <button class="g" id="wxUndo" style="padding:3px 9px;font-size:12px">undo last</button>';
   $('#wxUndo').onclick=()=>{const l=cs[cs.length-1];typeof tomb==='function'&&tomb(l.t);const rest=cs.filter(x=>x.t!==l.t);
     X.weather=X.weather.filter(w=>w.d!==today());if(rest.length)X.weather.push({d:today(),c:rest,v:+(rest.reduce((s,x)=>s+x.v,0)/rest.length).toFixed(2)});X.weather.sort((x,y)=>x.d<y.d?-1:1);saveX();markWx();renderJourney()}}

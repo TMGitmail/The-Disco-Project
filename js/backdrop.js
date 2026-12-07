@@ -1,5 +1,5 @@
 /* Page backdrop: every section has its own painting, softly faded into the page; the hard-moment screen has one too. */
-const BG={home:['home','50%'],diary:['diary','40%'],light:['cabinet','50%'],rest:['rest','55%'],letters:['letters','80%'],journey:['journey','60%'],before:['city','42%'],flags:['city','42%']};
+const BG={home:['home','50%'],diary:['diary','40%'],light:['cabinet','50%'],rest:['rest','55%'],letters:['letters','80%'],journey:['journey','60%'],before:['city','42%'],flags:['city','42%'],me:['letters','60%']};
 const bgEl=document.createElement('div');bgEl.id='bgart';document.body.prepend(bgEl);let bgCur=null;
 function setBackdrop(t){const b=BG[t];if(!b||bgCur===t)return;bgCur=t;
   const l=document.createElement('div');l.className='bgl'+(t==='light'?' strong':'');

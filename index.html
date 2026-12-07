@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/diary.css">
 <link rel="stylesheet" href="css/thoughts.css">
 <link rel="stylesheet" href="css/music.css">
+<link rel="stylesheet" href="css/me.css">
 <link rel="stylesheet" href="css/argue.css">
 <link rel="stylesheet" href="css/flags.css">
 <link rel="stylesheet" href="css/mobile.css">
@@ -37,6 +38,7 @@
   <button data-t="letters">Unsent letters</button>
   <button data-g="1" id="navG" aria-haspopup="true">Looking back ▾</button>
   <button data-t="music">Music</button>
+  <button data-t="me">Echoes</button>
   <button data-t="journey">Journey</button>
   <div class="brk"></div>
   <button id="mt">♪ Music off</button>
@@ -50,11 +52,11 @@
       <div class="dayw"><canvas id="dayfx" aria-hidden="true"></canvas><div id="day" class="hand" style="font-size:34px"></div></div>
       <div id="dayset" class="row" style="justify-content:center"></div>
     </div>
+    <div class="card wxbar"><div id="wxMsg"></div><div class="row" id="wx"></div><div id="wxLog"></div></div>
     <div class="card">
       <div id="qOut" style="margin-bottom:14px"></div>
       <div class="row qrow"><select id="qc"></select><button class="b" id="qGo">Give me one</button></div>
       <details style="margin-top:10px"><summary class="mut" id="qN" style="cursor:pointer"></summary><div id="qAll"></div></details></div>
-    <div class="card" style="text-align:center"><div class="mut" id="wxMsg"></div><div class="row" id="wx" style="justify-content:center"></div><div class="mut" id="wxLog" style="margin-top:8px"></div></div>
     <div class="card" id="homeBefore" style="display:none"><h2>A thing from before you</h2><div id="hbText"></div><div class="row"><button class="g" id="hbAnother">Another one</button></div></div>
     <div class="card"><h2>Where to start</h2>
       <p class="mut" style="margin:0">Record a little video diary, or just write. As you do, the gentle realizations you speak and write are gathered into <b>Thought Cabinet</b>, so they can find you on the harder days.</p>
@@ -161,8 +163,8 @@
   <section id="flags">
     <div class="card"><h2>Red Flags</h2><p class="mut" style="margin-top:0">The moments that felt wrong at the time, kept in one honest list so you don’t have to argue with your own memory.</p>
       <div class="row"><button class="b" id="rfRemind">Remind me of a time I felt bad around them</button></div><div id="rfRem" style="margin-top:12px"></div></div>
-    <div class="card"><h2>Add to the list</h2><p class="mut" style="margin-top:0">Write or paste. Put each separate thought in “quotation marks” and I turn each one into its own point. With no quotation marks, everything you write becomes one point. New points are added at the bottom.</p>
-      <textarea id="rfT" placeholder="“He laughed when I said it hurt.” “Every time I cried, the topic changed to him.”" style="min-height:110px"></textarea>
+    <div class="card"><h2>Add to the list</h2>
+      <textarea id="rfT" placeholder="Write or paste here" style="min-height:110px"></textarea>
       <div class="row" style="margin-top:8px"><label class="mut">When was it? (optional) <input type="date" id="rfD" style="width:auto"></label><button class="b" id="rfAdd">Add to the list</button></div><div class="hand" id="rfMsg" style="margin-top:6px"></div></div>
     <div class="card"><h2>The list</h2><ul id="rfList" class="rflist"></ul></div>
   </section>
@@ -183,6 +185,26 @@
       <textarea id="pb-imp" placeholder="Paste here…" style="min-height:90px"></textarea>
       <div class="row"><button class="g" id="pb-file">Choose a text file</button><button class="b" id="pb-prev">Preview</button><input type="file" id="pb-f" accept=".txt,.md,.csv,.json,text/plain" hidden></div>
       <div id="pb-pv"></div></details>
+  </section>
+  <section id="me">
+    <div class="card">
+      <div class="me-bar">
+        <div class="mu-sort" id="meV"><button data-v="board" class="on">Board</button><button data-v="shelf">Shelf</button></div>
+        <button class="b" id="meAdd">＋ Add</button>
+        <span class="me-sp"></span>
+        <button class="g sm" id="meFind">✦ Find connections</button>
+        <button class="g sm" id="meTieB">Connect two</button>
+        <label class="me-chk" id="meAutoL"><input type="checkbox" id="meAuto" checked> suggested</label>
+      </div>
+      <div class="mut" id="meTieM"></div>
+      <div class="me-tie" id="meTieF" hidden><input id="meTieW" placeholder="What do they share?" autocomplete="off"><button class="b sm" id="meTieS">Tie</button><button class="g sm" id="meTieC">Cancel</button></div>
+      <div class="me-kinds" id="meK" hidden></div>
+      <div class="me-empty" id="meEmpty"><p>Collect whatever feels like you: a character, a whole series, a city, a song, an object.</p><button class="b" id="meAdd2">＋ Add the first thing</button></div>
+      <div id="meBoardW"><div id="meB"></div></div>
+      <div id="meShelf" hidden></div>
+    </div>
+    <div class="card" hidden><h2 style="margin-top:0">Your pattern</h2><p id="meCore" class="me-core"></p><div id="meT" class="mtr-wrap"></div></div>
+    <div class="card" id="meFound"></div>
   </section>
   <section id="music">
     <div class="card">
@@ -224,6 +246,17 @@
 
 <button class="b fab" id="hard">I’m having a hard moment</button>
 <div id="toast"></div>
+<div id="meo" hidden><div class="meo-box" id="meoC"></div>
+<div id="mef" hidden><div class="mef-box"><h2 id="mefT"></h2>
+<div class="mef-top"><div id="mfP" class="mf-pic"><span>＋</span></div><input type="file" id="mfF" accept="image/*" hidden>
+<div class="mef-top-r"><input id="mfN" placeholder="What is it called?" autocomplete="off"><div class="row"><select id="mfK"><option value="tv">TV series</option><option value="char">Character</option><option value="person">Person</option><option value="place">Place</option><option value="city">City</option><option value="music">Music</option><option value="object">Object</option><option value="film">Film</option><option value="game">Game</option><option value="book">Book</option><option value="anime">Anime / comic</option><option value="other">Other</option></select><input id="mfS" placeholder="From (show, game, country…)" autocomplete="off"></div></div></div>
+<label>Why is this me?</label><textarea id="mfW" rows="3"></textarea>
+<label>Lines, quotes, words (one per line)</label><textarea id="mfL" rows="3"></textarea>
+<label>What is it like?</label><div id="mfTc" class="mtr-wrap"></div><div class="row"><input id="mfT" list="mfDl" placeholder="A trait, then Enter" autocomplete="off" style="flex:1 1 180px"><datalist id="mfDl"></datalist><button type="button" class="g sm" id="mfTa">Add</button></div>
+<label>When did I first meet it?</label><textarea id="mf1" rows="2"></textarea>
+<label>What we share</label><textarea id="mf2" rows="2"></textarea>
+<label>What I would tell it</label><textarea id="mf3" rows="2"></textarea>
+<div class="mut" id="mfM"></div><div class="row"><button class="b" id="mfSv">Save</button><button class="g" id="mfC">Cancel</button></div></div></div></div>
 <div id="arg" hidden><div class="ag-box"><div class="ag-top"><div><small>Internal argument</small><h2 id="agTitle"></h2><div id="agQuote"></div></div><button type="button" id="agX">Close</button></div><div class="ag-sc"><div id="agLog"></div><div id="agAct" style="margin-top:12px"></div></div></div></div>
 <div id="vv" hidden><div class="vsheet" id="vsheet"></div></div>
 <div id="lview" hidden><div class="lsheet" id="lsheet"></div></div>
@@ -258,6 +291,7 @@
 <script src="js/rest.js"></script>
 <script src="js/letters.js"></script>
 <script src="js/music.js"></script>
+<script src="js/me.js"></script>
 <script src="js/flags.js"></script>
 <script src="js/journey.js"></script>
 <script src="js/before.js"></script>
