@@ -109,3 +109,6 @@ After changing files run `python3 build-single.py`: it rebuilds the single-file 
 - Video editor: "Also save the cut clip to my computer" (remembered); the viewer's Download button still works.
 - Journey: "Fill in a past day" under the weather chart sets a day's overall mood (replaces that day's check-ins).
 - New **Red Flags** tab (`js/flags.js`, `css/flags.css`, `X.flags`, synced as 9th doc `flags`) under a "Looking back" umbrella tab with Things Before You; hover (or tap on phones) to choose. Quoted “thoughts” become list points, new points go at the bottom, and a button reminds you of a random one.
+
+## v25 – So Me
+New tab "So Me": polaroid corkboard (drag cards, tie red strings between them) or shelf view. "Find connections" suggests dashed gold strings from shared traits, shared words and shared sources. Card flips: why you relate, their lines, traits, three questions. Synced as the 10th doc `me`; pictures (`p<id>`) go to the private cloud bucket.

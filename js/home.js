@@ -1,6 +1,6 @@
 /* Home section: greeting, day counter and the featured thought. */
 function renderHome(){
-  const h=new Date().getHours();$('#hello').textContent=h<5?'Still up? I’m here.':h<12?'Sunrise, parabellum.':h<18?'Good afternoon. Be kind to yourself.':'Good evening. You made it through today.';
+  const h=new Date().getHours();$('#hello').textContent='Sunrise, parabellum.';
   if(S.start){const d=Math.max(0,Math.floor((Date.now()-S.start)/864e5));$('#day').textContent=d===0?'Day one. Just breathe.':`Day ${d} of healing`;
     $('#dayset').innerHTML='<button class="g" id="chg">change date</button>';$('#chg').onclick=askDate}
   else{$('#day').textContent='When did it begin?';askDate()}
