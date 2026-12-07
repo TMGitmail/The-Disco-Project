@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/thoughts.css">
 <link rel="stylesheet" href="css/music.css">
 <link rel="stylesheet" href="css/me.css">
+<link rel="stylesheet" href="css/welcome.css">
 <link rel="stylesheet" href="css/argue.css">
 <link rel="stylesheet" href="css/flags.css">
 <link rel="stylesheet" href="css/mobile.css">
@@ -257,6 +258,20 @@
 <label>What we share</label><textarea id="mf2" rows="2"></textarea>
 <label>What I would tell it</label><textarea id="mf3" rows="2"></textarea>
 <div class="mut" id="mfM"></div><div class="row"><button class="b" id="mfSv">Save</button><button class="g" id="mfC">Cancel</button></div></div></div></div>
+<div id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wlT"><div class="wl-box">
+<small>The Heartbreak Project</small><h2 id="wlT">A quiet place to get through a breakup</h2>
+<p>This is a private healing space, styled like a late-night detective game. It is not therapy; it is somewhere to put things down, notice patterns and keep going, one day at a time.</p>
+<ul>
+<li><b>Home & Journey:</b> counts your days of healing and draws how you felt over time, from quick weather check-ins.</li>
+<li><b>Diary:</b> a video or written diary with a calendar, one entry per day.</li>
+<li><b>Thought Cabinet:</b> gathers the gentle realizations you write or speak, so they can find you on harder days.</li>
+<li><b>Rest, Unsent letters & Looking back:</b> breathing and grounding, letters you never send, things from before you, and a list of red flags to remind you why.</li>
+<li><b>Music & Echoes:</b> songs and the lines that are you, and a board of characters, places and things you relate to, with threads between them.</li>
+<li><b>I’m having a hard moment:</b> a button that is always there for the worst minutes.</li>
+</ul>
+<p class="wl-note">Everything is saved on this device. Videos and music files never leave it. If you create a free account, your text and pictures sync privately between your phone and computer (the person who runs this site could technically see synced text, so write accordingly). If you are in danger or in crisis, please contact your local emergency number or a crisis line.</p>
+<div class="wl-act"><button class="b" id="wlGo">Create account / sign in</button><button class="g" id="wlLater">Continue without an account</button></div>
+</div></div>
 <div id="arg" hidden><div class="ag-box"><div class="ag-top"><div><small>Internal argument</small><h2 id="agTitle"></h2><div id="agQuote"></div></div><button type="button" id="agX">Close</button></div><div class="ag-sc"><div id="agLog"></div><div id="agAct" style="margin-top:12px"></div></div></div></div>
 <div id="vv" hidden><div class="vsheet" id="vsheet"></div></div>
 <div id="lview" hidden><div class="lsheet" id="lsheet"></div></div>
@@ -302,6 +317,7 @@
 <script src="js/backup.js"></script>
 <script src="js/config.js"></script>
 <script src="js/cloud.js"></script>
+<script src="js/welcome.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/main.js"></script>
 </body>
