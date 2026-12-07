@@ -48,7 +48,7 @@ async function addSongs(files){const fl=[...files].filter(isAudio);const msg=$('
     msg.textContent='Looking for the cover and the lyrics of “'+t.title+'”…';
     const [a,ly]=await Promise.all([findArt(t.title,t.artist),t.lyrics?'':findLyrics(t.title,t.artist)]);
     if(a){if(!t.album)t.album=a.album||'';if(!t.artist)t.artist=a.artist||'';if(!tg.cover){t.art=a.art;const bl=await fetchBlob(a.art);if(bl){await putV('mc'+id,bl);t.artLocal=1}}}
-    if(ly)t.lyrics=ly;t.u=Date.now();saveX();renderMusic()}
+    if(ly){t.lyrics=ly;t.pi=undefined}t.u=Date.now();saveX();renderMusic()}
   msg.textContent='';}
 /* ---- adding a Spotify / YouTube link: title and cover from oEmbed, then the same lookups ---- */
 const linkKind=u=>/(^|\.)(open\.spotify\.com|spotify\.link)\//i.test(u.replace(/^https?:\/\//i,''))||/spotify\.com/i.test(u)?'spotify':/(youtube\.com|youtu\.be|music\.youtube\.com)/i.test(u)?'youtube':'';
@@ -67,7 +67,7 @@ async function addLink(){const msg=$('#muMsg'),inp=$('#muLink'),u=inp.value.trim
     /* the cover and title that the link itself gave stay; the lookup only fills what is still empty */
     if(t.art){const bl=await fetchBlob(t.art);if(bl)await putV('mc'+id,bl)}
     if(a){if(!t.artist)t.artist=a.artist||'';if(!t.album)t.album=a.album||'';if(!t.art){t.art=a.art;const bl=await fetchBlob(a.art);if(bl)await putV('mc'+id,bl)}}
-    if(ly)t.lyrics=ly;t.u=Date.now();saveX();renderMusic();msg.textContent=a||ly||t.art?'':'Nothing found for that link. Check the title and artist under Edit details.'}}
+    if(ly){t.lyrics=ly;t.pi=undefined}t.u=Date.now();saveX();renderMusic();msg.textContent=a||ly||t.art?'':'Nothing found for that link. Check the title and artist under Edit details.'}}
 $('#muLinkGo').onclick=addLink;$('#muLink').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addLink()}};
 /* ---- covers ---- */
 async function coverUrl(t){if(mObj['c'+t.id])return mObj['c'+t.id];const b=await getV('mc'+t.id);if(b)return mObj['c'+t.id]=URL.createObjectURL(b);return t.art||''}
@@ -83,6 +83,9 @@ async function playTrack(id){const t=mFind(id);if(!t)return;
   mAudio.onended=()=>{mPlaying=null;mAudio=null;renderMusic()};mAudio.play().catch(()=>{});renderMusic()}
 /* ---- rendering ---- */
 const mLines=t=>(t.lyrics||'').replace(/\r/g,'').split('\n');
+/* picked lines are remembered by their position in the lyrics (so a repeated line can be picked each time), and t.picks is always the text in lyric order */
+function mPick(t){const L=mLines(t);if(!Array.isArray(t.pi)){t.pi=[];const used=new Set();(t.picks||[]).forEach(s=>{const i=L.findIndex((l,k)=>!used.has(k)&&l.trim()===s);if(i>=0){used.add(i);t.pi.push(i)}})}
+  t.pi=[...new Set(t.pi)].filter(i=>i<L.length&&L[i].trim()).sort((a,b)=>a-b);t.picks=t.pi.map(i=>L[i].trim());return t.pi}
 const mList=()=>[...MUS()].sort(mSort==='az'?(a,b)=>(a.title||'').localeCompare(b.title||'',undefined,{sensitivity:'base'})||b.id-a.id:(a,b)=>b.id-a.id);
 function embedUrl(t){const u=t.link||'';let m;
   if(t.src==='spotify'){m=u.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);return m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]:''}
@@ -92,7 +95,7 @@ function renderMusic(){if(!$('#muGrid'))return;const T=mList();
   $('#muGrid').innerHTML=T.length?T.map(t=>`<button type="button" class="mt${t.id==mSel?' sel':''}${t.id==mPlaying?' playing':''}" data-id="${t.id}" title="${esc(t.title)}${t.artist?' · '+esc(t.artist):''}"><div class="mt-c" data-cv="${t.id}"><span>♪</span></div><div class="mt-l"><b>${esc(t.title)}</b><i>${esc(t.artist||'')}</i></div>${t.picks.length?'<u title="You picked lines from this song">“</u>':''}${(t.recs||[]).length?'<s title="You have recordings of this song">●</s>':''}</button>`).join(''):'<div class="mut mu-empty">No songs yet. Open “Add songs” above, drop some in or paste a link, and I’ll find their covers and lyrics.</div>';
   renderMusicPicksOnly();renderMusicDetail();paintCovers()}
 function renderMusicDetail(){const t=mFind(mSel),box=$('#muHead');if(!t){box.innerHTML='';box.style.display='none';return}box.style.display='';
-  const L=mLines(t),eu=embedUrl(t),playing=t.id==mPlaying,linkOnly=t.link&&!t.id;
+  const L=mLines(t),PI=mPick(t),eu=embedUrl(t),playing=t.id==mPlaying,linkOnly=t.link&&!t.id;
   box.innerHTML=`<div class="mu-top"><div class="mu-cov" data-cv="${t.id}"><span>♪</span></div><div class="mu-meta"><h2 style="margin:0">${esc(t.title)}</h2><div class="mut">${esc(t.artist||'Unknown artist')}${t.album?' · '+esc(t.album):''}</div>
   <div class="row"><button class="b" data-a="play">${playing?'■ Stop':(t.link&&eu&&mEmb==t.id)?'■ Hide player':'▶ Play'}</button>${t.link?`<a class="g sm mu-open" href="${esc(t.link)}" target="_blank" rel="noopener">↗ Open in ${t.src==='spotify'?'Spotify':'YouTube'}</a>`:''}<button class="g sm" data-a="edit">Edit details</button><button class="g sm" data-a="del">Remove</button></div></div></div>
   ${t.link&&eu&&mEmb==t.id?`<iframe class="mu-emb ${t.src}" src="${eu}" allow="autoplay; encrypted-media; clipboard-write" loading="lazy" title="Player"></iframe><div class="mut mu-help" style="margin-top:4px">If the player stays empty, use “Open in ${t.src==='spotify'?'Spotify':'YouTube'}”.</div>`:''}
@@ -100,7 +103,7 @@ function renderMusicDetail(){const t=mFind(mSel),box=$('#muHead');if(!t){box.inn
   <div class="row"><button class="b sm" data-a="relook">Look up cover and lyrics again</button><button class="g sm" data-a="art">Use my own cover</button><input type="file" id="meF" accept="image/*" hidden><button class="g sm" data-a="save">Save</button></div></div>
   <div class="mu-mine" id="muMine"></div>
   <details class="mu-lyd"${t.picks.length?'':' open'}><summary>${t.lyrics?'All the lyrics · tap the lines that are yours':'Lyrics'}</summary>
-  ${t.lyrics?`<div class="mu-ly" id="muLy">${L.map((l,i)=>l.trim()?`<div class="ln${t.picks.includes(l.trim())?' on':''}" data-i="${i}">${esc(l)}</div>`:'<div class="gap"></div>').join('')}</div><div class="mu-edit-l"><button class="g sm" data-a="pastelyr">Replace the lyrics</button></div>`
+  ${t.lyrics?`<div class="mu-ly" id="muLy">${L.map((l,i)=>l.trim()?`<div class="ln${PI.includes(i)?' on':''}" data-i="${i}">${esc(l)}</div>`:'<div class="gap"></div>').join('')}</div><div class="mu-edit-l"><button class="g sm" data-a="pastelyr">Replace the lyrics</button></div>`
   :`<p class="mut mu-help">No lyrics found. You can paste them here.</p><textarea id="muPaste" placeholder="Paste the lyrics" style="min-height:140px"></textarea><div class="row"><button class="b sm" data-a="paste">Use these lyrics</button></div>`}</details>
   <textarea id="muNote" placeholder="Why these lines? What do they mean to you? (optional)" style="min-height:60px;margin-top:10px">${esc(t.note||'')}</textarea>
   <div class="mu-recs"><h3>Your voice with this song</h3>
@@ -124,8 +127,8 @@ async function recToggle(t){const msg=$('#muMsg');
 /* ---- events ---- */
 $('#muGrid').onclick=e=>{const b=e.target.closest('.mt');if(!b)return;mSel=mSel==b.dataset.id?null:+b.dataset.id;renderMusic();if(mSel)$('#muHead').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('#muHead').onclick=async e=>{const t=mFind(mSel);if(!t)return;const ln=e.target.closest('.ln');
-  if(ln){const l=mLines(t)[+ln.dataset.i].trim(),k=t.picks.indexOf(l);if(k>=0)t.picks.splice(k,1);else t.picks.push(l);t.u=Date.now();ln.classList.toggle('on',k<0);saveX();
-    const sc=document.scrollingElement.scrollTop;renderMusicPartial();return}
+  if(ln){const i=+ln.dataset.i,pi=mPick(t),k=pi.indexOf(i),y0=ln.getBoundingClientRect().top;if(k>=0)pi.splice(k,1);else pi.push(i);t.pi=pi;mPick(t);t.u=Date.now();ln.classList.toggle('on',k<0);saveX();
+    renderMusicPartial();const d=ln.getBoundingClientRect().top-y0;if(Math.abs(d)>1)window.scrollBy(0,d);return}
   const a=e.target.dataset.a;if(!a)return;
   if(a==='play')return playTrack(t.id);
   if(a==='rec')return recToggle(t);
@@ -136,9 +139,9 @@ $('#muHead').onclick=async e=>{const t=mFind(mSel);if(!t)return;const ln=e.targe
   if(a==='save'){t.title=$('#meT').value.trim()||t.title;t.artist=$('#meA').value.trim();t.u=Date.now();saveX();return renderMusic()}
   if(a==='art')return $('#meF').click();
   if(a==='relook'){t.title=$('#meT').value.trim()||t.title;t.artist=$('#meA').value.trim();$('#muMsg').textContent='Looking…';const [r,ly]=await Promise.all([findArt(t.title,t.artist),findLyrics(t.title,t.artist)]);
-    if(r){t.art=r.art;t.album=r.album||t.album;const bl=await fetchBlob(r.art);if(bl)await putV('mc'+t.id,bl);delete mObj['c'+t.id]}if(ly)t.lyrics=ly;t.u=Date.now();saveX();$('#muMsg').textContent=r||ly?'':'Nothing found. Check the title and artist, or paste the lyrics.';return renderMusic()}
-  if(a==='paste'){const v=$('#muPaste').value.trim();if(!v)return;t.lyrics=v;t.u=Date.now();saveX();return renderMusic()}
-  if(a==='pastelyr'){t.lyrics='';t.picks=[];t.u=Date.now();saveX();return renderMusic()}};
+    if(r){t.art=r.art;t.album=r.album||t.album;const bl=await fetchBlob(r.art);if(bl)await putV('mc'+t.id,bl);delete mObj['c'+t.id]}if(ly){t.lyrics=ly;t.pi=undefined}t.u=Date.now();saveX();$('#muMsg').textContent=r||ly?'':'Nothing found. Check the title and artist, or paste the lyrics.';return renderMusic()}
+  if(a==='paste'){const v=$('#muPaste').value.trim();if(!v)return;t.lyrics=v;t.pi=[];t.picks=[];t.u=Date.now();saveX();return renderMusic()}
+  if(a==='pastelyr'){t.lyrics='';t.picks=[];t.pi=[];t.u=Date.now();saveX();return renderMusic()}};
 function renderMusicPartial(){const t=mFind(mSel);if(!t)return;renderMineBlock(t);renderMusicPicksOnly();
   const card=$(`#muGrid .mt[data-id="${t.id}"]`);if(card){const u=card.querySelector('u');if(t.picks.length&&!u)card.insertAdjacentHTML('beforeend','<u title="You picked lines from this song">“</u>');else if(!t.picks.length&&u)u.remove()}}
 function renderMusicPicksOnly(){const all=MUS().filter(t=>t.picks.length);
