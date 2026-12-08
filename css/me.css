@@ -22,7 +22,7 @@
 .mep-i,.mes-i,.mef-img,.mf-pic{background:#2a2433 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.25);font-size:36px}
 .mep-i{aspect-ratio:1;width:100%;filter:sepia(.35) contrast(.95) brightness(.92)}
 .mep-i.img span,.mes-i.img span,.mef-img.img span,.mf-pic.img span{display:none}
-.mep-n{font-family:'Courier New',Courier,monospace;font-weight:700;font-size:13px;text-align:center;margin-top:6px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.mep-n{font-family:'Courier New',Courier,monospace;font-weight:700;font-size:var(--fs,13px);text-align:center;margin-top:calc(var(--fs,13px)*.4);line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;word-break:break-word;text-transform:uppercase;letter-spacing:.02em}
 /* shelf */
 #meShelf{margin-top:4px}
 .mes h3{margin:22px 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.6;font-weight:600}
@@ -68,7 +68,7 @@
 .mef-box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.mef-box .row input{width:auto}.mef-box .row select{width:auto}
 .mef-top{display:flex;gap:12px;align-items:flex-start}.mef-top-r{flex:1;min-width:0}
 .mf-pic{width:96px;flex:0 0 96px;aspect-ratio:2/3;cursor:pointer;border:2px dashed var(--line)}
-@media(max-width:520px){.mep{width:96px}.mep-n{font-size:17px}.mes-t,.mes-i{width:88px}}
+@media(max-width:520px){.mes-row{gap:12px 10px}.mes-t{width:calc((100% - 20px - 20px)/3)}.mes-i{width:100%}}
 .me-tie[hidden],.me-empty[hidden],#meAutoL[hidden]{display:none}
 
 .me-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
@@ -77,7 +77,7 @@
 .me-kinds[hidden]{display:none}
 .mep{transition:left .3s,top .3s,box-shadow .15s,opacity .15s,transform .15s}
 .mep.drag{transition:none}
-.mep.tiny .mep-n{display:none}.mep.tiny .tape{display:none}
+.mep.tiny .tape{display:none}
 .mep .pin{width:.9em;height:.9em;margin-left:-.45em;top:-.4em}
 
 /* home: thin check-in strip above the day counter */
