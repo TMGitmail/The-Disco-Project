@@ -112,3 +112,4 @@ After changing files run `python3 build-single.py`: it rebuilds the single-file 
 
 ## v25 – So Me
 New tab "So Me": polaroid corkboard (drag cards, tie red strings between them) or shelf view. "Find connections" suggests dashed gold strings from shared traits, shared words and shared sources. Card flips: why you relate, their lines, traits, three questions. Synced as the 10th doc `me`; pictures (`p<id>`) go to the private cloud bucket.
+TESZT
