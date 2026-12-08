@@ -16,11 +16,11 @@ Deno.serve(async (req) => {
     const r = await fetch('https://google.serper.dev/images', {
       method: 'POST',
       headers: { 'X-API-KEY': Deno.env.get('SERPER_KEY') ?? '', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ q: term, num: 12 }),
+      body: JSON.stringify({ q: term, num: 20 }),
     });
     if (!r.ok) return new Response('[]', { headers: cors });
     const d = await r.json();
-    const out = (d.images || []).slice(0, 12).map((x: any) => ({
+    const out = (d.images || []).slice(0, 20).map((x: any) => ({
       title: x.title || '',
       img: x.thumbnailUrl || x.imageUrl,
       full: x.imageUrl,

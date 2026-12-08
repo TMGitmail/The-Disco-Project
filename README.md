@@ -126,3 +126,6 @@ The Add form first asks Google Images (via Serper) when you are signed in, then 
 2. Supabase → Edge Functions → Deploy a new function → name `image-search`, paste `supabase/functions/image-search/index.ts`, Deploy (leave "Verify JWT" on).
 3. Supabase → Edge Functions → Secrets → add `SERPER_KEY` = your key.
 Without this the lookup keeps working with the category sources only. Searches by signed-in users only, so strangers cannot use up your quota.
+
+## v33 – pick from many pictures
+The Add-form lookup now lists up to 24 pictures in a scrollable 4-column grid (up to 12 from the web search first). The Edge Function asks Serper for 20 results (redeploy `supabase/functions/image-search/index.ts` to get more than 12).

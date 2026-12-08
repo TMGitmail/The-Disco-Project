@@ -219,12 +219,12 @@ function meSources(q,k){const T=p=>meTo(p,7000),W=meTo(meWeb(q,k),9000),en=()=>T
 async function meLook(q){q=q.trim();const my=++meLkN,k=$('#mfK').value,box=$('#mfCand'),msg=$('#mfLk');if(q.length<3){box.hidden=true;msg.textContent='';return}
   msg.textContent='Looking in '+(MEK[k]||'everything').toLowerCase()+'…';
   const res=(await Promise.all(meSources(q,k))).map(x=>x||[]);if(my!==meLkN)return;
-  const out=[],seen=new Set(),add=x=>{if(out.length<8&&!seen.has(x.img)&&!out.some(o=>o.title.toLowerCase()===x.title.toLowerCase()&&o.tag===x.tag)){seen.add(x.img);out.push(x)}};
-  res[0].slice(0,4).forEach(add);for(let i=0;out.length<8;i++){let any=false;res.slice(1).forEach(l=>{if(l[i]){any=true;add(l[i])}});if(!any)break}
-  res[0].slice(4).forEach(add);
+  const out=[],seen=new Set(),add=x=>{if(out.length<24&&!seen.has(x.img)&&!out.some(o=>o.title.toLowerCase()===x.title.toLowerCase()&&o.tag===x.tag)){seen.add(x.img);out.push(x)}};
+  res[0].slice(0,12).forEach(add);for(let i=0;out.length<24;i++){let any=false;res.slice(1).forEach(l=>{if(l[i]){any=true;add(l[i])}});if(!any)break}
+  res[0].slice(12).forEach(add);
   meCands=out;meCandSel=-1;
   if(!out.length){box.hidden=true;msg.textContent='Nothing found in '+(MEK[k]||'that category').toLowerCase()+'. Try another spelling, change the category, or add a picture yourself. (The lookup works on the real website, not inside Claude.)';return}
-  msg.textContent='Is it one of these? Tap one for the picture and a short description.';
+  msg.textContent='Found '+out.length+'. Scroll the pictures and tap the one you want.';
   box.hidden=false;box.innerHTML=out.map((c,i)=>`<button type="button" class="mcd" data-i="${i}" title="${esc(c.title)}"><img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy"><span>${esc(c.title)}</span><small>${esc(c.tag)}</small></button>`).join('')}
 $('#mfN').addEventListener('input',()=>{if(!meLkOn)return;clearTimeout(meLkT);meLkT=setTimeout(()=>meLook($('#mfN').value),650)});
 $('#mfK').addEventListener('change',()=>{if(meLkOn&&$('#mfN').value.trim().length>=3)meLook($('#mfN').value)});
