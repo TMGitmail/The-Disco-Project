@@ -5,7 +5,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 async function ranged(req,res){const r=req.headers.get('range');if(!r||res.status!==200)return res;const b=await res.blob(),m=/bytes=(\d*)-(\d*)/.exec(r),s=+m[1]||0,e=m[2]?+m[2]:b.size-1;
   return new Response(b.slice(s,e+1),{status:206,headers:{'Content-Type':res.headers.get('Content-Type')||'audio/mpeg','Content-Range':`bytes ${s}-${e}/${b.size}`,'Content-Length':e-s+1,'Accept-Ranges':'bytes'}})}
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);
-  if(u.hostname.includes('jsdelivr')||u.hostname.includes('huggingface')||u.hostname.includes('supabase')||/spotify|youtube|noembed|itunes|lrclib|mzstatic|ytimg|wikipedia|wikimedia|anilist|openlibrary|archive\.org/.test(u.hostname))return; /* speech model: the library caches it itself */
+  if(u.hostname.includes('jsdelivr')||u.hostname.includes('huggingface')||u.hostname.includes('supabase')||/spotify|youtube|noembed|itunes|lrclib|mzstatic|ytimg|wikipedia|wikimedia|anilist|openlibrary|archive\.org|tvmaze|weserv/.test(u.hostname))return; /* speech model: the library caches it itself */
   /* pages, scripts and styles: network first, so updates show up on the next visit (falls back to the offline copy) */
   if(u.origin===location.origin&&(q.mode==='navigate'||/\.(html|js|css|webmanifest)$/.test(u.pathname)||u.pathname.endsWith('/'))&&!q.headers.get('range')&&!u.pathname.includes('/vendor/')){
     e.respondWith((async()=>{const c=await caches.open(VER);try{const net=await fetch(q,{cache:'no-cache'});if(net&&net.ok)c.put(q,net.clone());return net}catch(err){return(await c.match(q,{ignoreVary:true}))||(await c.match('index.html'))||Response.error()}})());return}

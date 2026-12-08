@@ -112,4 +112,7 @@ After changing files run `python3 build-single.py`: it rebuilds the single-file 
 
 ## v25 – So Me
 New tab "So Me": polaroid corkboard (drag cards, tie red strings between them) or shelf view. "Find connections" suggests dashed gold strings from shared traits, shared words and shared sources. Card flips: why you relate, their lines, traits, three questions. Synced as the 10th doc `me`; pictures (`p<id>`) go to the private cloud bucket.
-TESZT2
+
+## v30 – Echoes on phones, category lookup
+- Echoes board on phones: cards keep a readable size (min 66 px) and the board grows taller with scrolling instead of shrinking cards to dots. Names are always shown (up to two lines, scaling with the card); the shelf shows three tiles per row.
+- Add form: the lookup now searches inside the chosen category. TV → TVmaze + iTunes; Film → iTunes; Books → Open Library; Anime/comic → AniList titles + characters; Characters → AniList; Music → iTunes albums; the rest → Wikipedia with category hints, and Wikipedia results are filtered by their short description (so "Rome" under Cities is the city, not the TV series). If a picture cannot be downloaded directly, it is fetched through a public image proxy.
