@@ -116,7 +116,7 @@ function meShow(id){const c=meFind(id);if(!c)return;meOpen=id;const o=$('#meo');
   const rel=meL().filter(l=>l.a===id||l.b===id).map(l=>{const o2=meFind(l.a===id?l.b:l.a);return o2?`<li><b>${esc(o2.name)}</b>${l.why?' · '+esc(l.why):''}</li>`:''}).join('')+meAuto().filter(s=>s.a===id||s.b===id).map(s=>{const o2=meFind(s.a===id?s.b:s.a);return o2?`<li class="sug"><b>${esc(o2.name)}</b> · ${esc(s.why)} <em>(suggested)</em></li>`:''}).join('');
   $('#meoC').innerHTML=`<div class="mef-card" id="mfc"><div class="mef-f front"><div class="mef-img" data-p="${c.id}"><span>${esc((c.name||'?')[0].toUpperCase())}</span></div><div class="mef-nm">${esc(c.name)}</div><div class="mef-sub">${esc(c.src||'')}${c.src?' · ':''}${MEK[c.kind]||''}</div><div class="mef-hint">tap to turn it over</div></div>
   <div class="mef-f back"><div class="mef-sc"><h3>${esc(c.name)}</h3>${c.traits.length?`<div class="mtrs">${c.traits.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
-  ${c.why?`<h4>Why this is me</h4><p>${esc(c.why).replace(/\n/g,'<br>')}</p>`:''}${c.lines.length?`<h4>Words</h4>${c.lines.map(l=>`<blockquote>${esc(l)}</blockquote>`).join('')}`:''}
+  ${c.about?`<p class="me-about">${esc(c.about)}</p>`:''}${c.why?`<h4>Why this is me</h4><p>${esc(c.why).replace(/\n/g,'<br>')}</p>`:''}${c.lines.length?`<h4>Words</h4>${c.lines.map(l=>`<blockquote>${esc(l)}</blockquote>`).join('')}`:''}
   ${c.first?`<h4>When I first met it</h4><p>${esc(c.first)}</p>`:''}${c.share?`<h4>What we share</h4><p>${esc(c.share)}</p>`:''}${c.tell?`<h4>What I’d tell it</h4><p>${esc(c.tell)}</p>`:''}
   ${rel?`<h4>Tied to</h4><ul class="mrel">${rel}</ul>`:''}${!c.why&&!c.lines.length&&!c.first&&!c.share&&!c.tell?'<p class="mut">Nothing written yet. Press Edit.</p>':''}</div></div></div>
   <div class="row meo-act"><button class="g" id="meFlip">Turn over</button><button class="g" id="meEd">Edit</button><button class="g" id="meDel">Delete</button><button class="b" id="meX">Close</button></div>`;
@@ -132,7 +132,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#meo').hidden&&
 let meTr=[];
 function meForm(id,kind){const c=id?meFind(id):null;meEdit=id||0;meImgBlob=null;meTr=c?[...c.traits]:[];const f=$('#mef');f.hidden=false;$('#meo').hidden=false;document.body.style.overflow='hidden';
   $('#mefT').textContent=c?'Edit '+c.name:'Add something that is very you';
-  $('#mfN').value=c?c.name:'';$('#mfK').value=c?c.kind:kind||'tv';$('#mfS').value=c?c.src:'';$('#mfW').value=c?c.why:'';$('#mfL').value=c?c.lines.join('\n'):'';$('#mf1').value=c?c.first:'';$('#mf2').value=c?c.share:'';$('#mf3').value=c?c.tell:'';
+  $('#mfN').value=c?c.name:'';$('#mfK').value=c?c.kind:kind||'tv';$('#mfS').value=c?c.src:'';$('#mfW').value=c?c.why:'';$('#mfAb').value=c?(c.about||''):'';$('#mfCand').hidden=true;$('#mfCand').innerHTML='';$('#mfLk').textContent='';meLkOn=!c;$('#mfL').value=c?c.lines.join('\n'):'';$('#mf1').value=c?c.first:'';$('#mf2').value=c?c.share:'';$('#mf3').value=c?c.tell:'';
   const pv=$('#mfP');pv.style.backgroundImage='';pv.classList.remove('img');pv.dataset.p=c?c.id:'';pv.querySelector('span').textContent=c?(c.name||'?')[0].toUpperCase():'＋';if(c)mePaint(pv);
   $('#mfDl').innerHTML=[...new Set([...METR,...meC().flatMap(x=>x.traits)])].map(t=>`<option value="${esc(t)}">`).join('');meTrR();setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)$('#mfN').focus()},50)}
 function meTrR(){$('#mfTc').innerHTML=meTr.map((t,i)=>`<button type="button" class="mtr on" data-i="${i}">${esc(t)} ✕</button>`).join('')}
@@ -148,7 +148,38 @@ $('#mef').addEventListener('dragover',e=>e.preventDefault());$('#mef').addEventL
 document.addEventListener('paste',e=>{if($('#mef').hidden)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();meTake(it.getAsFile())}});
 $('#mfC').onclick=meFormClose;
 $('#mfSv').onclick=async()=>{meTrAdd();const name=$('#mfN').value.trim();if(!name){$('#mfM').textContent='Give it a name first.';return}$('#mfM').textContent='';
-  const v={name,kind:$('#mfK').value,src:$('#mfS').value.trim(),why:$('#mfW').value.trim(),lines:$('#mfL').value.split('\n').map(x=>x.trim()).filter(Boolean),traits:[...meTr],first:$('#mf1').value.trim(),share:$('#mf2').value.trim(),tell:$('#mf3').value.trim(),u:Date.now()};
+  const v={name,kind:$('#mfK').value,src:$('#mfS').value.trim(),why:$('#mfW').value.trim(),about:$('#mfAb').value.trim(),lines:$('#mfL').value.split('\n').map(x=>x.trim()).filter(Boolean),traits:[...meTr],first:$('#mf1').value.trim(),share:$('#mf2').value.trim(),tell:$('#mf3').value.trim(),u:Date.now()};
   let c=meEdit?meFind(meEdit):null;if(c)Object.assign(c,v);else{c={t:'c',id:Date.now(),...v,x:null,y:null};X.me.push(c)}
   if(meImgBlob){await putV('p'+c.id,meImgBlob);delete meU[c.id]}
   saveX();$('#mef').hidden=true;const keep=meOpen;renderMe();if(keep&&meFind(keep))meShow(keep);else{$('#meo').hidden=true;document.body.style.overflow='';meOpen=null}};
+
+/* ----- recognise famous series, characters, books...: offer pictures and a short description ----- */
+let meLkOn=false,meLkT=null,meLkN=0,meCands=[],meCandSel=-1;
+const meTo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+const meClip=(s,n)=>{s=(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n).replace(/\s\S*$/,'')+'…':s};
+async function meWiki(q,lang){try{const u=`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=8&prop=pageimages%7Cextracts%7Cdescription&piprop=thumbnail&pithumbsize=500&exintro=1&explaintext=1&exsentences=2&exlimit=max`;
+  const r=await fetch(u),d=await r.json();return Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>a.index-b.index).filter(x=>x.thumbnail&&x.thumbnail.source).map(x=>({title:x.title,img:x.thumbnail.source,about:meClip(x.extract||x.description,300),tag:'Wikipedia'}))}catch(e){return[]}}
+async function meItunes(q,kind){try{const ent=kind==='film'?'media=movie&entity=movie':'media=tvShow&entity=tvSeason';const d=await jsonp(`https://itunes.apple.com/search?${ent}&limit=6&term=${encodeURIComponent(q)}`);
+  return(d.results||[]).filter(x=>x.artworkUrl100).map(x=>({title:x.collectionName||x.trackName,img:x.artworkUrl100.replace(/\/\d+x\d+bb/,'/600x600bb'),about:meClip(x.longDescription||x.shortDescription,300),tag:kind==='film'?'Film':'TV'}))}catch(e){return[]}}
+async function meAni(q){try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'query($s:String){Page(perPage:5){characters(search:$s){name{full} image{large} description(asHtml:false) media(perPage:1){nodes{title{romaji}}}}}}',variables:{s:q}})}),d=await r.json();
+  return((d.data&&d.data.Page&&d.data.Page.characters)||[]).filter(x=>x.image&&x.image.large).map(x=>({title:x.name.full,img:x.image.large,about:meClip((x.description||'').replace(/~!.*?!~/gs,'').replace(/[_*#]/g,''),300),from:x.media&&x.media.nodes[0]&&x.media.nodes[0].title.romaji||'',tag:'Anime / manga'}))}catch(e){return[]}}
+async function meBook(q){try{const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=5&fields=title,author_name,cover_i,first_publish_year`),d=await r.json();
+  return(d.docs||[]).filter(x=>x.cover_i).map(x=>({title:x.title,img:`https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`,about:'A book'+(x.author_name?' by '+x.author_name[0]:'')+(x.first_publish_year?', first published '+x.first_publish_year:'')+'.',tag:'Book'}))}catch(e){return[]}}
+async function meLook(q){q=q.trim();const my=++meLkN,k=$('#mfK').value,box=$('#mfCand'),msg=$('#mfLk');if(q.length<3){box.hidden=true;msg.textContent='';return}
+  msg.textContent='Looking…';
+  const jobs=[meTo(meWiki(q,'en'),7000)];if((navigator.language||'').startsWith('hu'))jobs.push(meTo(meWiki(q,'hu'),7000));
+  if(k==='tv'||k==='film')jobs.push(meTo(meItunes(q,k),7000));if(k==='char'||k==='anime'||k==='tv'||k==='other')jobs.push(meTo(meAni(q),7000));if(k==='book')jobs.push(meTo(meBook(q),7000));
+  const res=(await Promise.all(jobs)).map(x=>x||[]);if(my!==meLkN)return;
+  const out=[],seen=new Set();for(let i=0;out.length<6;i++){let any=false;res.forEach(l=>{if(l[i]){any=true;if(out.length<6&&!seen.has(l[i].img)){seen.add(l[i].img);out.push(l[i])}}});if(!any)break}
+  meCands=out;meCandSel=-1;
+  if(!out.length){box.hidden=true;msg.textContent='Nothing found. (The lookup works on the real website, not inside Claude.) You can add a picture yourself.';return}
+  msg.textContent='Is it one of these? Tap one for the picture and a short description.';
+  box.hidden=false;box.innerHTML=out.map((c,i)=>`<button type="button" class="mcd" data-i="${i}" title="${esc(c.title)}"><img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy"><span>${esc(c.title)}</span><small>${esc(c.tag)}</small></button>`).join('')}
+$('#mfN').addEventListener('input',()=>{if(!meLkOn)return;clearTimeout(meLkT);meLkT=setTimeout(()=>meLook($('#mfN').value),650)});
+$('#mfK').addEventListener('change',()=>{if(meLkOn&&$('#mfN').value.trim().length>=3)meLook($('#mfN').value)});
+$('#mfCand').onclick=async e=>{const b=e.target.closest(".mcd");if(!b)return;const c=meCands[+b.dataset.i];if(!c)return;meCandSel=+b.dataset.i;$$('#mfCand .mcd').forEach(x=>x.classList.toggle('on',x===b));
+  if(c.about&&(!$('#mfAb').value.trim()||$('#mfAb').dataset.auto==='1')){$('#mfAb').value=c.about;$('#mfAb').dataset.auto='1'}
+  if(c.from&&!$('#mfS').value.trim())$('#mfS').value=c.from;
+  const m=$('#mfLk');m.textContent='Getting the picture…';
+  try{const r=await fetch(c.img),bl=await r.blob();await meTake(new File([bl],'p.jpg',{type:bl.type||'image/jpeg'}));m.textContent='Picture added. You can change anything below.'}catch(err){m.textContent='Could not download that picture. You can drop or choose your own.'}};
+$('#mfAb').addEventListener('input',()=>{$('#mfAb').dataset.auto='0'});
