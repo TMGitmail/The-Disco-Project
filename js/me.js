@@ -165,7 +165,7 @@ async function meWiki(q,lang,k){try{const hint=lang==='en'?(meHint[k]||''):'';
   const get=async t=>{const u=`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(t)}&gsrlimit=10&prop=pageimages%7Cextracts%7Cdescription&piprop=thumbnail&pithumbsize=500&exintro=1&explaintext=1&exsentences=2&exlimit=max`;
     const r=await fetch(u),d=await r.json();return Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>a.index-b.index).filter(x=>x.thumbnail&&x.thumbnail.source).map(x=>({title:x.title.replace(/\s*\((?:[^)]*(?:film|series|novel|character|band|album|video game|TV|city|town)[^)]*)\)$/i,''),img:x.thumbnail.source,about:meClip(x.extract||x.description,300),desc:x.description||'',tag:'Wikipedia'}))};
   let l=await get(q+hint);if(hint)l=l.concat((await get(q)).filter(x=>!l.some(y=>y.img===x.img)));
-  const re=lang==='en'?meDesc[k]:null;if(re){const ok=l.filter(x=>re.test(x.desc+' '+x.about.slice(0,140))),rest=l.filter(x=>!ok.includes(x));l=ok.length>=2?ok.concat(rest.slice(0,1)):ok.concat(rest)}
+  l=l.filter(x=>!/^(List|Lists|Index) of /i.test(x.title));const re=lang==='en'?meDesc[k]:null;if(re){const ok=l.filter(x=>re.test(x.desc+' '+x.about.slice(0,140))),rest=l.filter(x=>!ok.includes(x));l=k==='char'?(ok.length?ok:rest.slice(0,2)):ok.length>=2?ok.concat(rest.slice(0,1)):ok.concat(rest)}
   return l}catch(e){return[]}}
 async function meTvmaze(q){try{const r=await fetch('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q)),d=await r.json();
   return d.filter(x=>x.show&&x.show.image).map(x=>({title:x.show.name,img:(x.show.image.original||x.show.image.medium).replace(/^http:/,'https:'),about:meClip((x.show.summary||'').replace(/<[^>]+>/g,''),300),tag:'TV'+(x.show.premiered?' · '+x.show.premiered.slice(0,4):'')}))}catch(e){return[]}}
@@ -174,24 +174,54 @@ async function meItunes(q,kind){try{const ent=kind==='film'?'media=movie&entity=
 async function meAniQ(query,s){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables:{s}})});return r.json()}
 const meNoSp=t=>(t||'').replace(/~!.*?!~/gs,'').replace(/<[^>]+>/g,' ').replace(/[_*#]/g,'');
 async function meAni(q){try{const d=await meAniQ('query($s:String){Page(perPage:6){characters(search:$s){name{full} image{large} description(asHtml:false) media(perPage:1){nodes{title{romaji}}}}}}',q);
-  return((d.data&&d.data.Page&&d.data.Page.characters)||[]).filter(x=>x.image&&x.image.large).map(x=>({title:x.name.full,img:x.image.large,about:meClip(meNoSp(x.description),300),from:x.media&&x.media.nodes[0]&&x.media.nodes[0].title.romaji||'',tag:'Character'}))}catch(e){return[]}}
+  return((d.data&&d.data.Page&&d.data.Page.characters)||[]).filter(x=>x.image&&x.image.large&&meTok(q).some(t=>t.length>2&&meTok(x.name.full).includes(t))).map(x=>({title:x.name.full,img:x.image.large,about:meClip(meNoSp(x.description),300),from:x.media&&x.media.nodes[0]&&x.media.nodes[0].title.romaji||'',tag:'Character'}))}catch(e){return[]}}
 async function meAniMedia(q){try{const d=await meAniQ('query($s:String){Page(perPage:6){media(search:$s,sort:SEARCH_MATCH){title{romaji english} coverImage{large} description(asHtml:false) format startDate{year}}}}}',q);
   return((d.data&&d.data.Page&&d.data.Page.media)||[]).filter(x=>x.coverImage&&x.coverImage.large).map(x=>({title:x.title.english||x.title.romaji,img:x.coverImage.large,about:meClip(meNoSp(x.description),300),tag:(x.format||'Anime').replace(/_/g,' ').toLowerCase()+(x.startDate&&x.startDate.year?' · '+x.startDate.year:'')}))}catch(e){return[]}}
+const meNk=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim();
+const meTok=t=>meNk(t).split(/\s+/).filter(Boolean);
+const meNameHit=(q,n)=>{const a=meTok(q),b=meTok(n);return !!(a.length&&b.length&&(a.every(t=>b.includes(t))||b.every(t=>a.includes(t))))};
+/* a TV character: find the show (the "From" box, or any show/film pages that mention the name), read its cast list on TVmaze and pick the matching character */
+async function meTvChar(q,from){try{let titles=[];if(from)titles.push(from.trim());
+  try{const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srlimit=8&srsearch='+encodeURIComponent('"'+q+'"')),d=await r.json();
+    ((d.query&&d.query.search)||[]).forEach(x=>{const t=x.title.replace(/\s*\([^)]*\)\s*$/,'');if(!/^(List|Lists) of /i.test(t)&&!titles.some(y=>y.toLowerCase()===t.toLowerCase()))titles.push(t)})}catch(e){}
+  titles=titles.slice(0,7);
+  const shows=await Promise.all(titles.map(async t=>{try{const r=await fetch('https://api.tvmaze.com/singlesearch/shows?embed=cast&q='+encodeURIComponent(t));return r.ok?await r.json():null}catch(e){return null}}));
+  const out=[];shows.filter(Boolean).forEach(sh=>{((sh._embedded&&sh._embedded.cast)||[]).forEach(x=>{if(!x.character||!meNameHit(q,x.character.name))return;const im=x.character.image||x.person.image||{},src=im.original||im.medium;if(!src)return;
+    out.push({title:x.character.name,img:src.replace(/^http:/,'https:'),about:x.character.name+' in '+sh.name+(x.person?', played by '+x.person.name:'')+'.',from:sh.name,tag:'TV character'})})});
+  return out}catch(e){return[]}}
+async function meTvPeople(q){try{const r=await fetch('https://api.tvmaze.com/search/people?q='+encodeURIComponent(q)),d=await r.json();
+  return d.filter(x=>x.person&&x.person.image).map(x=>({title:x.person.name,img:(x.person.image.original||x.person.image.medium).replace(/^http:/,'https:'),about:meClip([x.person.country&&x.person.country.name,x.person.birthday&&'born '+x.person.birthday].filter(Boolean).join(', ')||'Actor or crew member',300),tag:'Person'}))}catch(e){return[]}}
+/* Wikidata knows most fictional characters, with a picture */
+async function meWikidata(q,k){try{const wd='https://www.wikidata.org/w/api.php?format=json&origin=*&';const r=await fetch(wd+'action=wbsearchentities&language=en&type=item&limit=10&search='+encodeURIComponent(q)),d=await r.json();
+  let l=(d.search||[]).filter(x=>k!=='char'||/fictional|character|protagonist|antagonist/i.test(x.description||''));if(!l.length)return[];
+  const g=await(await fetch(wd+'action=wbgetentities&props=claims&ids='+l.map(x=>x.id).join('|'))).json();
+  return l.map(x=>{const c=g.entities&&g.entities[x.id]&&g.entities[x.id].claims&&g.entities[x.id].claims.P18,f=c&&c[0]&&c[0].mainsnak&&c[0].mainsnak.datavalue&&c[0].mainsnak.datavalue.value;
+    return f&&{title:x.label,img:'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=500',about:meClip(x.description,300),tag:'Wikidata'}}).filter(Boolean)}catch(e){return[]}}
 async function meBook(q){try{const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,cover_i,first_publish_year`),d=await r.json();
   return(d.docs||[]).filter(x=>x.cover_i).map(x=>({title:x.title,img:`https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`,about:'A book'+(x.author_name?' by '+x.author_name[0]:'')+(x.first_publish_year?', first published '+x.first_publish_year:'')+'.',tag:'Book'}))}catch(e){return[]}}
+/* real web image search (Google Images through a Supabase Edge Function, see supabase/functions/image-search). Needs sign-in; silently skipped if not set up. */
+const meWebC={};
+async function meWeb(q,k){try{if(!SB)return[];const{data:{session}}=await SB.auth.getSession();if(!session)return[];
+  const ctx={tv:'tv series',film:'movie',game:'video game',book:'book cover',anime:'anime',char:'character',music:'album cover'}[k]||'',from=(k==='char'||k==='person')?$('#mfS').value.trim():'',term=[q,from,ctx].filter(Boolean).join(' ');
+  if(meWebC[term])return meWebC[term];
+  const{data,error}=await SB.functions.invoke('image-search',{body:{q:term}});if(error||!Array.isArray(data))return[];
+  return meWebC[term]=data.filter(x=>x.img).map(x=>({title:meClip(x.title,60),img:x.img,full:x.full,about:'',tag:x.site||'Web'}))}catch(e){return[]}}
 /* each category asks the sources that really know that kind of thing first, then Wikipedia filtered to the same category */
-function meSources(q,k){const T=p=>meTo(p,7000),en=()=>T(meWiki(q,'en',k)),hu=(navigator.language||'').startsWith('hu')?[T(meWiki(q,'hu',k))]:[];
-  switch(k){case'tv':return[T(meTvmaze(q)),T(meItunes(q,'tv')),en(),...hu];
-    case'film':return[T(meItunes(q,'film')),en(),...hu];
-    case'book':return[T(meBook(q)),en(),...hu];
-    case'anime':return[T(meAniMedia(q)),T(meAni(q)),en()];
-    case'char':return[T(meAni(q)),en(),...hu];
-    case'music':return[T(meItunes(q,'music')),en()];
-    default:return[en(),...hu]}}
+function meSources(q,k){const T=p=>meTo(p,7000),W=meTo(meWeb(q,k),9000),en=()=>T(meWiki(q,'en',k)),hu=(navigator.language||'').startsWith('hu')?[T(meWiki(q,'hu',k))]:[];
+  switch(k){case'tv':return[W,T(meTvmaze(q)),T(meItunes(q,'tv')),en(),...hu];
+    case'film':return[W,T(meItunes(q,'film')),en(),...hu];
+    case'book':return[W,T(meBook(q)),en(),...hu];
+    case'anime':return[W,T(meAniMedia(q)),T(meAni(q)),en()];
+    case'char':return[W,meTo(meTvChar(q,$('#mfS').value),10000),T(meWikidata(q,'char')),T(meAni(q)),en(),...hu];
+    case'person':return[W,T(meTvPeople(q)),T(meWikidata(q,'person')),en(),...hu];
+    case'music':return[W,T(meItunes(q,'music')),en()];
+    default:return[W,en(),...hu]}}
 async function meLook(q){q=q.trim();const my=++meLkN,k=$('#mfK').value,box=$('#mfCand'),msg=$('#mfLk');if(q.length<3){box.hidden=true;msg.textContent='';return}
   msg.textContent='Looking in '+(MEK[k]||'everything').toLowerCase()+'…';
   const res=(await Promise.all(meSources(q,k))).map(x=>x||[]);if(my!==meLkN)return;
-  const out=[],seen=new Set();for(let i=0;out.length<6;i++){let any=false;res.forEach(l=>{if(l[i]){any=true;if(out.length<6&&!seen.has(l[i].img)&&!out.some(o=>o.title.toLowerCase()===l[i].title.toLowerCase()&&o.tag===l[i].tag)){seen.add(l[i].img);out.push(l[i])}}});if(!any)break}
+  const out=[],seen=new Set(),add=x=>{if(out.length<8&&!seen.has(x.img)&&!out.some(o=>o.title.toLowerCase()===x.title.toLowerCase()&&o.tag===x.tag)){seen.add(x.img);out.push(x)}};
+  res[0].slice(0,4).forEach(add);for(let i=0;out.length<8;i++){let any=false;res.slice(1).forEach(l=>{if(l[i]){any=true;add(l[i])}});if(!any)break}
+  res[0].slice(4).forEach(add);
   meCands=out;meCandSel=-1;
   if(!out.length){box.hidden=true;msg.textContent='Nothing found in '+(MEK[k]||'that category').toLowerCase()+'. Try another spelling, change the category, or add a picture yourself. (The lookup works on the real website, not inside Claude.)';return}
   msg.textContent='Is it one of these? Tap one for the picture and a short description.';
@@ -202,5 +232,5 @@ $('#mfCand').onclick=async e=>{const b=e.target.closest(".mcd");if(!b)return;con
   if(c.about&&(!$('#mfAb').value.trim()||$('#mfAb').dataset.auto==='1')){$('#mfAb').value=c.about;$('#mfAb').dataset.auto='1'}
   if(c.from&&!$('#mfS').value.trim())$('#mfS').value=c.from;
   const m=$('#mfLk');m.textContent='Getting the picture…';
-  try{let bl;try{bl=await(await fetch(c.img)).blob();if(!/^image\//.test(bl.type))throw 0}catch(_){bl=await(await fetch('https://images.weserv.nl/?w=700&output=jpg&url='+encodeURIComponent(c.img.replace(/^https?:\/\//,'')))).blob()}await meTake(new File([bl],'p.jpg',{type:bl.type||'image/jpeg'}));m.textContent='Picture added. You can change anything below.'}catch(err){m.textContent='Could not download that picture. You can drop or choose your own.'}};
+  try{const wv=u=>'https://images.weserv.nl/?w=700&output=jpg&url='+encodeURIComponent(u.replace(/^https?:\/\//,'')),tries=c.full?[wv(c.full),c.img,wv(c.img)]:[c.img,wv(c.img)];let bl=null;for(const u of tries){try{const b=await(await fetch(u)).blob();if(/^image\//.test(b.type)&&b.size>800){bl=b;break}}catch(_){}}if(!bl)throw 0;await meTake(new File([bl],'p.jpg',{type:bl.type||'image/jpeg'}));m.textContent='Picture added. You can change anything below.'}catch(err){m.textContent='Could not download that picture. You can drop or choose your own.'}};
 $('#mfAb').addEventListener('input',()=>{$('#mfAb').dataset.auto='0'});

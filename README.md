@@ -116,3 +116,13 @@ New tab "So Me": polaroid corkboard (drag cards, tie red strings between them) o
 ## v30 – Echoes on phones, category lookup
 - Echoes board on phones: cards keep a readable size (min 66 px) and the board grows taller with scrolling instead of shrinking cards to dots. Names are always shown (up to two lines, scaling with the card); the shelf shows three tiles per row.
 - Add form: the lookup now searches inside the chosen category. TV → TVmaze + iTunes; Film → iTunes; Books → Open Library; Anime/comic → AniList titles + characters; Characters → AniList; Music → iTunes albums; the rest → Wikipedia with category hints, and Wikipedia results are filtered by their short description (so "Rome" under Cities is the city, not the TV series). If a picture cannot be downloaded directly, it is fetched through a public image proxy.
+
+## v31 – character lookup
+- Characters of TV shows are found through the cast lists on TVmaze: the lookup reads the "From" box, and otherwise finds shows/films that mention the name on Wikipedia, then picks the matching character with the picture (and fills "From" and the description). Wikidata is also asked for fictional characters. People: TVmaze people + Wikidata. AniList characters must share a name word with the search; "List of …" Wikipedia pages are dropped.
+
+## v32 – real web image search (optional)
+The Add form first asks Google Images (via Serper) when you are signed in, then the category sources. Setup once:
+1. Make a free account at https://serper.dev (2,500 free searches), copy the API key.
+2. Supabase → Edge Functions → Deploy a new function → name `image-search`, paste `supabase/functions/image-search/index.ts`, Deploy (leave "Verify JWT" on).
+3. Supabase → Edge Functions → Secrets → add `SERPER_KEY` = your key.
+Without this the lookup keeps working with the category sources only. Searches by signed-in users only, so strangers cannot use up your quota.
