@@ -40,14 +40,15 @@ function renderMe(){const sec=$('#me');if(!sec)return;$('#meV').querySelectorAll
 /* ----- board: always a tidy grid, cards shrink so every visible one fits ----- */
 let meKinds=new Set(ls.get('hp_mekinds',[]));
 const meVis=()=>meC().filter(c=>!meKinds.size||meKinds.has(c.kind||'other')).sort((a,b)=>a.id-b.id);
-function meGeom(n,W,H){let w=118,cols=1,rows=n;for(;w>=34;w-=2){cols=Math.max(1,Math.floor((W-14)/(w+14)));rows=Math.ceil(n/cols);if(rows*(w*1.3+16)<=H-12)break}return{w,cols,rows}}
+function meCardH(w){const s=w/118,fs=Math.max(8.5,13*s);return Math.ceil(14*s+(w-16*s)+fs*.4+fs*1.15*2+4)}
+function meGeom(n,W,H){const mob=W<520,min=mob?66:34,fit=w=>{const cols=Math.max(1,Math.floor((W-14)/(w+14))),rows=Math.ceil(n/cols);return{w,cols,rows,need:rows*(meCardH(w)+16)+12}};let w=118,g=fit(w);for(;w>=min;w-=2){g=fit(w);if(g.need<=H)break}if(w<min)g=fit(min);return g}
 function meBoard(){const B=$('#meB'),C=meVis();B.style.height=Math.max(380,Math.min(innerHeight-250,720))+'px';
   B.innerHTML='<svg id="meS"></svg>'+C.map(c=>`<div class="mep${meFilter&&!c.traits.includes(meFilter)?' dim':''}${meDone(c)?' gold':''}${meTie&&meTie.a===c.id?' tie':''}" data-id="${c.id}" title="${esc(c.name)}" style="--r:${meRot(c.id)}deg"><i class="pin"></i><i class="tape"></i><div class="mep-i" data-p="${c.id}"><span>${esc((c.name||'?')[0].toUpperCase())}</span></div><div class="mep-n">${esc(c.name)}</div></div>`).join('');
   mePlace();mePaint(B)}
-function mePlace(){const B=$('#meB');if(!B)return;const W=B.clientWidth,H=B.clientHeight,els=$$('.mep',B),n=els.length;if(!n){meStrings();return}
-  const g=meGeom(n,W,H),s=g.w/118;B._g=g;
-  els.forEach(e=>{e.style.width=g.w+'px';e.style.fontSize=(13*s)+'px';e.style.padding=(8*s)+'px '+(8*s)+'px '+(6*s)+'px';e.classList.toggle('tiny',g.w<62)});
-  const w=els[0].offsetWidth,h=els[0].offsetHeight,P=[],gap=11;
+function mePlace(){const B=$('#meB');if(!B)return;const W=B.clientWidth,els=$$('.mep',B),n=els.length;if(W<520)B.style.height=Math.max(380,Math.min(innerHeight-250,720))+'px';let H=B.clientHeight;if(!n){meStrings();return}
+  let g=meGeom(n,W,H);if(W<520&&g.need>H){B.style.height=g.need+'px';H=B.clientHeight;g=meGeom(n,W,H)}const s=g.w/118;B._g=g;
+  els.forEach(e=>{e.style.width=g.w+'px';e.style.fontSize=(13*s)+'px';e.style.setProperty('--fs',Math.max(8.5,13*s)+'px');e.style.padding=(8*s)+'px '+(8*s)+'px '+(6*s)+'px';e.classList.toggle('tiny',g.w<62)});
+  const w=els[0].offsetWidth,h=Math.max(...els.map(e=>e.offsetHeight)),P=[],gap=11;
   const fits=(x,y)=>x>=0&&y>=0&&x+w<=W&&y+h<=H&&P.every(q=>x+w+gap<=q.x||q.x+w+gap<=x||y+h+gap<=q.y||q.y+h+gap<=y);
   const by={};meVis().forEach(c=>by[c.id]=c);
   els.forEach(e=>{const c=by[e.dataset.id];if(c&&c.x!=null)P.push({id:e.dataset.id,e,x:Math.round(c.x*Math.max(0,W-w)),y:Math.round(c.y*Math.max(0,H-h))})});
@@ -157,22 +158,42 @@ $('#mfSv').onclick=async()=>{meTrAdd();const name=$('#mfN').value.trim();if(!nam
 let meLkOn=false,meLkT=null,meLkN=0,meCands=[],meCandSel=-1;
 const meTo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const meClip=(s,n)=>{s=(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n).replace(/\s\S*$/,'')+'…':s};
-async function meWiki(q,lang){try{const u=`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=8&prop=pageimages%7Cextracts%7Cdescription&piprop=thumbnail&pithumbsize=500&exintro=1&explaintext=1&exsentences=2&exlimit=max`;
-  const r=await fetch(u),d=await r.json();return Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>a.index-b.index).filter(x=>x.thumbnail&&x.thumbnail.source).map(x=>({title:x.title,img:x.thumbnail.source,about:meClip(x.extract||x.description,300),tag:'Wikipedia'}))}catch(e){return[]}}
-async function meItunes(q,kind){try{const ent=kind==='film'?'media=movie&entity=movie':'media=tvShow&entity=tvSeason';const d=await jsonp(`https://itunes.apple.com/search?${ent}&limit=6&term=${encodeURIComponent(q)}`);
-  return(d.results||[]).filter(x=>x.artworkUrl100).map(x=>({title:x.collectionName||x.trackName,img:x.artworkUrl100.replace(/\/\d+x\d+bb/,'/600x600bb'),about:meClip(x.longDescription||x.shortDescription,300),tag:kind==='film'?'Film':'TV'}))}catch(e){return[]}}
-async function meAni(q){try{const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'query($s:String){Page(perPage:5){characters(search:$s){name{full} image{large} description(asHtml:false) media(perPage:1){nodes{title{romaji}}}}}}',variables:{s:q}})}),d=await r.json();
-  return((d.data&&d.data.Page&&d.data.Page.characters)||[]).filter(x=>x.image&&x.image.large).map(x=>({title:x.name.full,img:x.image.large,about:meClip((x.description||'').replace(/~!.*?!~/gs,'').replace(/[_*#]/g,''),300),from:x.media&&x.media.nodes[0]&&x.media.nodes[0].title.romaji||'',tag:'Anime / manga'}))}catch(e){return[]}}
-async function meBook(q){try{const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=5&fields=title,author_name,cover_i,first_publish_year`),d=await r.json();
+/* what a Wikipedia short description should look like for each category, so "Rome" under Cities is the city, not the TV series */
+const meDesc={tv:/television|tv series|series|sitcom|miniseries|web series|anime/i,film:/film|movie|animated/i,game:/video game|game|franchise/i,book:/novel|book|poem|play|story|manga|comic|series|trilogy|memoir/i,anime:/anime|manga|comic|animated|series|graphic novel|webtoon/i,char:/character|fictional|protagonist|villain|mascot/i,person:/\b(actor|actress|singer|rapper|musician|composer|author|writer|poet|politician|president|philosopher|scientist|painter|director|footballer|player|athlete|comedian|model|born|\d{4}\s*[–-])/i,place:/city|town|village|capital|country|island|mountain|lake|park|region|municipality|county|river|building|museum|castle|landmark|beach|valley|district|neighbourhood|neighborhood|street|bridge|tower|church|palace|square|station|airport|state|province|sea|forest|desert|bay|coast/i,city:/city|town|village|capital|municipality|metropolis|commune|borough|district|county seat|urban/i,music:/band|album|song|single|singer|musician|rapper|group|duo|composer|record|ep\b|music/i};
+const meHint={tv:' television series',film:' film',game:' video game',book:' novel',anime:' anime manga',char:' fictional character',person:'',place:'',city:' city',music:' band album',object:'',other:''};
+async function meWiki(q,lang,k){try{const hint=lang==='en'?(meHint[k]||''):'';
+  const get=async t=>{const u=`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(t)}&gsrlimit=10&prop=pageimages%7Cextracts%7Cdescription&piprop=thumbnail&pithumbsize=500&exintro=1&explaintext=1&exsentences=2&exlimit=max`;
+    const r=await fetch(u),d=await r.json();return Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>a.index-b.index).filter(x=>x.thumbnail&&x.thumbnail.source).map(x=>({title:x.title.replace(/\s*\((?:[^)]*(?:film|series|novel|character|band|album|video game|TV|city|town)[^)]*)\)$/i,''),img:x.thumbnail.source,about:meClip(x.extract||x.description,300),desc:x.description||'',tag:'Wikipedia'}))};
+  let l=await get(q+hint);if(hint)l=l.concat((await get(q)).filter(x=>!l.some(y=>y.img===x.img)));
+  const re=lang==='en'?meDesc[k]:null;if(re){const ok=l.filter(x=>re.test(x.desc+' '+x.about.slice(0,140))),rest=l.filter(x=>!ok.includes(x));l=ok.length>=2?ok.concat(rest.slice(0,1)):ok.concat(rest)}
+  return l}catch(e){return[]}}
+async function meTvmaze(q){try{const r=await fetch('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q)),d=await r.json();
+  return d.filter(x=>x.show&&x.show.image).map(x=>({title:x.show.name,img:(x.show.image.original||x.show.image.medium).replace(/^http:/,'https:'),about:meClip((x.show.summary||'').replace(/<[^>]+>/g,''),300),tag:'TV'+(x.show.premiered?' · '+x.show.premiered.slice(0,4):'')}))}catch(e){return[]}}
+async function meItunes(q,kind){try{const ent=kind==='film'?'media=movie&entity=movie':kind==='music'?'media=music&entity=album':'media=tvShow&entity=tvSeason';const d=await jsonp(`https://itunes.apple.com/search?${ent}&limit=8&term=${encodeURIComponent(q)}`);
+  return(d.results||[]).filter(x=>x.artworkUrl100).map(x=>({title:x.collectionName||x.trackName,img:x.artworkUrl100.replace(/\/\d+x\d+bb/,'/600x600bb'),about:kind==='music'?meClip((x.artistName||'')+(x.releaseDate?' · '+x.releaseDate.slice(0,4):'')+(x.primaryGenreName?' · '+x.primaryGenreName:''),300):meClip(x.longDescription||x.shortDescription,300),tag:kind==='film'?'Film':kind==='music'?'Album':'TV'}))}catch(e){return[]}}
+async function meAniQ(query,s){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,variables:{s}})});return r.json()}
+const meNoSp=t=>(t||'').replace(/~!.*?!~/gs,'').replace(/<[^>]+>/g,' ').replace(/[_*#]/g,'');
+async function meAni(q){try{const d=await meAniQ('query($s:String){Page(perPage:6){characters(search:$s){name{full} image{large} description(asHtml:false) media(perPage:1){nodes{title{romaji}}}}}}',q);
+  return((d.data&&d.data.Page&&d.data.Page.characters)||[]).filter(x=>x.image&&x.image.large).map(x=>({title:x.name.full,img:x.image.large,about:meClip(meNoSp(x.description),300),from:x.media&&x.media.nodes[0]&&x.media.nodes[0].title.romaji||'',tag:'Character'}))}catch(e){return[]}}
+async function meAniMedia(q){try{const d=await meAniQ('query($s:String){Page(perPage:6){media(search:$s,sort:SEARCH_MATCH){title{romaji english} coverImage{large} description(asHtml:false) format startDate{year}}}}}',q);
+  return((d.data&&d.data.Page&&d.data.Page.media)||[]).filter(x=>x.coverImage&&x.coverImage.large).map(x=>({title:x.title.english||x.title.romaji,img:x.coverImage.large,about:meClip(meNoSp(x.description),300),tag:(x.format||'Anime').replace(/_/g,' ').toLowerCase()+(x.startDate&&x.startDate.year?' · '+x.startDate.year:'')}))}catch(e){return[]}}
+async function meBook(q){try{const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,cover_i,first_publish_year`),d=await r.json();
   return(d.docs||[]).filter(x=>x.cover_i).map(x=>({title:x.title,img:`https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`,about:'A book'+(x.author_name?' by '+x.author_name[0]:'')+(x.first_publish_year?', first published '+x.first_publish_year:'')+'.',tag:'Book'}))}catch(e){return[]}}
+/* each category asks the sources that really know that kind of thing first, then Wikipedia filtered to the same category */
+function meSources(q,k){const T=p=>meTo(p,7000),en=()=>T(meWiki(q,'en',k)),hu=(navigator.language||'').startsWith('hu')?[T(meWiki(q,'hu',k))]:[];
+  switch(k){case'tv':return[T(meTvmaze(q)),T(meItunes(q,'tv')),en(),...hu];
+    case'film':return[T(meItunes(q,'film')),en(),...hu];
+    case'book':return[T(meBook(q)),en(),...hu];
+    case'anime':return[T(meAniMedia(q)),T(meAni(q)),en()];
+    case'char':return[T(meAni(q)),en(),...hu];
+    case'music':return[T(meItunes(q,'music')),en()];
+    default:return[en(),...hu]}}
 async function meLook(q){q=q.trim();const my=++meLkN,k=$('#mfK').value,box=$('#mfCand'),msg=$('#mfLk');if(q.length<3){box.hidden=true;msg.textContent='';return}
-  msg.textContent='Looking…';
-  const jobs=[meTo(meWiki(q,'en'),7000)];if((navigator.language||'').startsWith('hu'))jobs.push(meTo(meWiki(q,'hu'),7000));
-  if(k==='tv'||k==='film')jobs.push(meTo(meItunes(q,k),7000));if(k==='char'||k==='anime'||k==='tv'||k==='other')jobs.push(meTo(meAni(q),7000));if(k==='book')jobs.push(meTo(meBook(q),7000));
-  const res=(await Promise.all(jobs)).map(x=>x||[]);if(my!==meLkN)return;
-  const out=[],seen=new Set();for(let i=0;out.length<6;i++){let any=false;res.forEach(l=>{if(l[i]){any=true;if(out.length<6&&!seen.has(l[i].img)){seen.add(l[i].img);out.push(l[i])}}});if(!any)break}
+  msg.textContent='Looking in '+(MEK[k]||'everything').toLowerCase()+'…';
+  const res=(await Promise.all(meSources(q,k))).map(x=>x||[]);if(my!==meLkN)return;
+  const out=[],seen=new Set();for(let i=0;out.length<6;i++){let any=false;res.forEach(l=>{if(l[i]){any=true;if(out.length<6&&!seen.has(l[i].img)&&!out.some(o=>o.title.toLowerCase()===l[i].title.toLowerCase()&&o.tag===l[i].tag)){seen.add(l[i].img);out.push(l[i])}}});if(!any)break}
   meCands=out;meCandSel=-1;
-  if(!out.length){box.hidden=true;msg.textContent='Nothing found. (The lookup works on the real website, not inside Claude.) You can add a picture yourself.';return}
+  if(!out.length){box.hidden=true;msg.textContent='Nothing found in '+(MEK[k]||'that category').toLowerCase()+'. Try another spelling, change the category, or add a picture yourself. (The lookup works on the real website, not inside Claude.)';return}
   msg.textContent='Is it one of these? Tap one for the picture and a short description.';
   box.hidden=false;box.innerHTML=out.map((c,i)=>`<button type="button" class="mcd" data-i="${i}" title="${esc(c.title)}"><img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy"><span>${esc(c.title)}</span><small>${esc(c.tag)}</small></button>`).join('')}
 $('#mfN').addEventListener('input',()=>{if(!meLkOn)return;clearTimeout(meLkT);meLkT=setTimeout(()=>meLook($('#mfN').value),650)});
@@ -181,5 +202,5 @@ $('#mfCand').onclick=async e=>{const b=e.target.closest(".mcd");if(!b)return;con
   if(c.about&&(!$('#mfAb').value.trim()||$('#mfAb').dataset.auto==='1')){$('#mfAb').value=c.about;$('#mfAb').dataset.auto='1'}
   if(c.from&&!$('#mfS').value.trim())$('#mfS').value=c.from;
   const m=$('#mfLk');m.textContent='Getting the picture…';
-  try{const r=await fetch(c.img),bl=await r.blob();await meTake(new File([bl],'p.jpg',{type:bl.type||'image/jpeg'}));m.textContent='Picture added. You can change anything below.'}catch(err){m.textContent='Could not download that picture. You can drop or choose your own.'}};
+  try{let bl;try{bl=await(await fetch(c.img)).blob();if(!/^image\//.test(bl.type))throw 0}catch(_){bl=await(await fetch('https://images.weserv.nl/?w=700&output=jpg&url='+encodeURIComponent(c.img.replace(/^https?:\/\//,'')))).blob()}await meTake(new File([bl],'p.jpg',{type:bl.type||'image/jpeg'}));m.textContent='Picture added. You can change anything below.'}catch(err){m.textContent='Could not download that picture. You can drop or choose your own.'}};
 $('#mfAb').addEventListener('input',()=>{$('#mfAb').dataset.auto='0'});
