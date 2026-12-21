@@ -23,7 +23,7 @@ const QUOTES=[
 },
 {
 "f": "audio/Cant_Let_Them.mp3",
-"t": "Nona, you can't let them give you the runaround.",
+"t": "No, no, you can't let them give you the runaround.",
 "c": "anger"
 },
 {

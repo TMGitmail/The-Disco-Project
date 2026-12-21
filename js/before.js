@@ -6,8 +6,8 @@ const bSort=a=>[...a].sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:(x.t||'')<(y.t||'')?-1:(x
 const bDay=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric',weekday:'long'});
 const bLabel=m=>new Date(m.d+'T00:00').toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
 $('#pb-d').max=today();
-function bSave(){const d=$('#pb-d').value,text=$('#pb-x').value.trim(),m=$('#pb-msg');
-  if(!d){m.textContent='Pick the day it happened first.';return}if(!text){m.textContent='Write a few lines first.';return}
+function bSave(){const text=$('#pb-x').value.trim(),m=$('#pb-msg'),d=bEdit?($('#pb-d').value||today()):today();
+  if(!text){m.textContent='Write a few lines first.';return}
   if(bEdit){const o=X.before.find(x=>x.id===bEdit);if(o){o.d=d;o.text=text}}else X.before.push({id:bid(),d,t:'',text});
   const was=!!bEdit;bEdit=null;$('#pb-x').value='';$('#pb-cancel').style.display='none';$('#pb-save').textContent='Keep this memory';
   saveX();m.textContent=was?'Updated.':'Kept. It happened, and nobody can take it from you.';renderBefore();renderHomeBefore();typeof react==='function'&&!was&&react()}

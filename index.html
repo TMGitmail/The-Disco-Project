@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/thoughts.css">
 <link rel="stylesheet" href="css/music.css">
 <link rel="stylesheet" href="css/me.css">
+<link rel="stylesheet" href="css/games.css">
 <link rel="stylesheet" href="css/welcome.css">
 <link rel="stylesheet" href="css/argue.css">
 <link rel="stylesheet" href="css/flags.css">
@@ -40,11 +41,13 @@
   <button data-g="1" id="navG" aria-haspopup="true">Looking back ▾</button>
   <button data-t="music">Music</button>
   <button data-t="me">Echoes</button>
+  <button data-t="games" id="navGm" aria-haspopup="true">Games ▾</button>
   <button data-t="journey">Journey</button>
   <div class="brk"></div>
   <button id="mt">♪ Music off</button>
   <button id="fs" hidden>⛶ Full screen</button><button id="inst" hidden>⬇ Install app</button><span id="syncMsg" class="mut" style="align-self:center"></span>
 </nav>
+<div id="navdd2" class="navdd" hidden></div>
 <div id="navdd" hidden><button data-t="before">Things Before You</button><button data-t="flags">Red Flags</button></div>
 <main>
   <section id="home" class="on">
@@ -161,6 +164,7 @@
       <div class="row"><button class="b" id="seal">Put away</button></div><div class="hand" id="lmsg" style="margin-top:8px"></div></div>
     <div class="card" id="shelfCard"><h2>Your shelf</h2><p class="mut" id="shelfHint" style="margin-top:0"></p><div id="shelf"></div><details id="lall" style="margin-top:10px;display:none"><summary class="mut" style="cursor:pointer">See all letters as a list</summary><div id="llist2" class="row" style="flex-direction:column;align-items:stretch"></div></details></div>
   </section>
+  <section id="games"><div id="gmRoot"></div></section>
   <section id="flags">
     <div class="card"><h2>Red Flags</h2><p class="mut" style="margin-top:0">The moments that felt wrong at the time, kept in one honest list so you don’t have to argue with your own memory.</p>
       <div class="row"><button class="b" id="rfRemind">Remind me of a time I felt bad around them</button></div><div id="rfRem" style="margin-top:12px"></div></div>
@@ -171,8 +175,8 @@
   </section>
   <section id="before">
     <div class="card"><h2>Things Before You</h2><p class="mut" style="margin-top:0">Small, true, lovely things that happened to you before you ever met them. You were already a whole person with a whole life. One day can hold as many little stories as you like. A few lines each is plenty.</p>
-      <div class="row"><input type="date" id="pb-d" title="The day it happened" style="width:auto"></div>
-      <textarea id="pb-x" placeholder="What happened? A few lines… (to add another story to the same day, save and write the next one)" style="min-height:90px;margin-top:8px"></textarea>
+      <input type="hidden" id="pb-d">
+      <textarea id="pb-x" placeholder="What happened? A few lines… It is saved under today’s date automatically." style="min-height:90px;margin-top:8px"></textarea>
       <div class="row"><button class="b" id="pb-save">Keep this memory</button><button class="g" id="pb-cancel" style="display:none">Cancel editing</button></div><div class="hand" id="pb-msg" style="margin-top:6px"></div></div>
     <div class="card"><div class="row"><input type="text" id="pb-q" placeholder="Search your memories…" style="flex:1"><button class="g" id="pb-copy">Copy all as text</button></div><div class="mut" id="pb-count" style="margin-top:6px"></div></div>
     <div id="pb-list"></div>
@@ -309,6 +313,9 @@
 <script src="js/letters.js"></script>
 <script src="js/music.js"></script>
 <script src="js/me.js"></script>
+<script src="js/words.js"></script>
+<script src="js/games.js"></script>
+<script src="js/games2.js"></script>
 <script src="js/flags.js"></script>
 <script src="js/journey.js"></script>
 <script src="js/before.js"></script>

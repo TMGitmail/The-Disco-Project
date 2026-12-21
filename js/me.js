@@ -186,8 +186,9 @@ async function meTvChar(q,from){try{let titles=[];if(from)titles.push(from.trim(
     ((d.query&&d.query.search)||[]).forEach(x=>{const t=x.title.replace(/\s*\([^)]*\)\s*$/,'');if(!/^(List|Lists) of /i.test(t)&&!titles.some(y=>y.toLowerCase()===t.toLowerCase()))titles.push(t)})}catch(e){}
   titles=titles.slice(0,7);
   const shows=await Promise.all(titles.map(async t=>{try{const r=await fetch('https://api.tvmaze.com/singlesearch/shows?embed=cast&q='+encodeURIComponent(t));return r.ok?await r.json():null}catch(e){return null}}));
-  const out=[];shows.filter(Boolean).forEach(sh=>{((sh._embedded&&sh._embedded.cast)||[]).forEach(x=>{if(!x.character||!meNameHit(q,x.character.name))return;const im=x.character.image||x.person.image||{},src=im.original||im.medium;if(!src)return;
-    out.push({title:x.character.name,img:src.replace(/^http:/,'https:'),about:x.character.name+' in '+sh.name+(x.person?', played by '+x.person.name:'')+'.',from:sh.name,tag:'TV character'})})});
+  const out=[],up=u=>u&&(u.original||u.medium||'').replace(/^http:/,'https:');
+  shows.filter(Boolean).forEach(sh=>{((sh._embedded&&sh._embedded.cast)||[]).forEach(x=>{if(!x.character||!meNameHit(q,x.character.name))return;const nm=x.character.name,who=x.person?', played by '+x.person.name:'',ab=nm+' in '+sh.name+who+'.';
+    [[up(x.character.image),'TV character',nm],[up(x.person&&x.person.image),'Actor',x.person&&x.person.name],[up(sh.image),'Show poster',sh.name]].forEach(([img,tag,t])=>{if(img)out.push({title:t,img,about:ab,from:sh.name,tag})})})});
   return out}catch(e){return[]}}
 async function meTvPeople(q){try{const r=await fetch('https://api.tvmaze.com/search/people?q='+encodeURIComponent(q)),d=await r.json();
   return d.filter(x=>x.person&&x.person.image).map(x=>({title:x.person.name,img:(x.person.image.original||x.person.image.medium).replace(/^http:/,'https:'),about:meClip([x.person.country&&x.person.country.name,x.person.birthday&&'born '+x.person.birthday].filter(Boolean).join(', ')||'Actor or crew member',300),tag:'Person'}))}catch(e){return[]}}
@@ -200,12 +201,12 @@ async function meWikidata(q,k){try{const wd='https://www.wikidata.org/w/api.php?
 async function meBook(q){try{const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,cover_i,first_publish_year`),d=await r.json();
   return(d.docs||[]).filter(x=>x.cover_i).map(x=>({title:x.title,img:`https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg`,about:'A book'+(x.author_name?' by '+x.author_name[0]:'')+(x.first_publish_year?', first published '+x.first_publish_year:'')+'.',tag:'Book'}))}catch(e){return[]}}
 /* real web image search (Google Images through a Supabase Edge Function, see supabase/functions/image-search). Needs sign-in; silently skipped if not set up. */
-const meWebC={};
-async function meWeb(q,k){try{if(!SB)return[];const{data:{session}}=await SB.auth.getSession();if(!session)return[];
+const meWebC={};let meWebSt='';
+async function meWeb(q,k){meWebSt='';try{if(!SB){meWebSt='off';return[]}const{data:{session}}=await SB.auth.getSession();if(!session){meWebSt='off';return[]}
   const ctx={tv:'tv series',film:'movie',game:'video game',book:'book cover',anime:'anime',char:'character',music:'album cover'}[k]||'',from=(k==='char'||k==='person')?$('#mfS').value.trim():'',term=[q,from,ctx].filter(Boolean).join(' ');
   if(meWebC[term])return meWebC[term];
-  const{data,error}=await SB.functions.invoke('image-search',{body:{q:term}});if(error||!Array.isArray(data))return[];
-  return meWebC[term]=data.filter(x=>x.img).map(x=>({title:meClip(x.title,60),img:x.img,full:x.full,about:'',tag:x.site||'Web'}))}catch(e){return[]}}
+  const{data,error}=await SB.functions.invoke('image-search',{body:{q:term}});if(error||!Array.isArray(data)){meWebSt='err';return[]}
+  return meWebC[term]=data.filter(x=>x.img).map(x=>({title:meClip(x.title,60),img:x.img,full:x.full,about:'',tag:x.site||'Web'}))}catch(e){meWebSt='err';return[]}}
 /* each category asks the sources that really know that kind of thing first, then Wikipedia filtered to the same category */
 function meSources(q,k){const T=p=>meTo(p,7000),W=meTo(meWeb(q,k),9000),en=()=>T(meWiki(q,'en',k)),hu=(navigator.language||'').startsWith('hu')?[T(meWiki(q,'hu',k))]:[];
   switch(k){case'tv':return[W,T(meTvmaze(q)),T(meItunes(q,'tv')),en(),...hu];
@@ -224,7 +225,7 @@ async function meLook(q){q=q.trim();const my=++meLkN,k=$('#mfK').value,box=$('#m
   res[0].slice(12).forEach(add);
   meCands=out;meCandSel=-1;
   if(!out.length){box.hidden=true;msg.textContent='Nothing found in '+(MEK[k]||'that category').toLowerCase()+'. Try another spelling, change the category, or add a picture yourself. (The lookup works on the real website, not inside Claude.)';return}
-  msg.textContent='Found '+out.length+'. Scroll the pictures and tap the one you want.';
+  msg.textContent='Found '+out.length+'. Scroll the pictures and tap the one you want.'+(meWebSt==='off'?' Sign in to search the web for more pictures.':meWebSt==='err'?' (Web picture search is not set up yet, see the README.)':'');
   box.hidden=false;box.innerHTML=out.map((c,i)=>`<button type="button" class="mcd" data-i="${i}" title="${esc(c.title)}"><img src="${esc(c.img)}" alt="" referrerpolicy="no-referrer" loading="lazy"><span>${esc(c.title)}</span><small>${esc(c.tag)}</small></button>`).join('')}
 $('#mfN').addEventListener('input',()=>{if(!meLkOn)return;clearTimeout(meLkT);meLkT=setTimeout(()=>meLook($('#mfN').value),650)});
 $('#mfK').addEventListener('change',()=>{if(meLkOn&&$('#mfN').value.trim().length>=3)meLook($('#mfN').value)});

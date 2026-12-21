@@ -129,3 +129,18 @@ Without this the lookup keeps working with the category sources only. Searches b
 
 ## v33 – pick from many pictures
 The Add-form lookup now lists up to 24 pictures in a scrollable 4-column grid (up to 12 from the web search first). The Edge Function asks Serper for 20 results (redeploy `supabase/functions/image-search/index.ts` to get more than 12).
+
+## v34 – more choices, clearer status
+- A TV character now offers up to three pictures: the character, the actor and the show poster. A short note under the form says when the web picture search needs a sign-in or is not set up.
+
+## v35 – Games: Patience of Revachol
+New **Games** tab (`js/games.js`, `css/games.css`, `X.games`, synced as the 11th doc `games`; the game in progress stays on the device in `hp_gcur`). First game: Klondike solitaire in Disco Elysium clothes. The four suits are Intellect ♠, Psyche ♥, Physique ♣, Motorics ♦ (cold/warm for stacking), face cards carry skill names, inner voices comment on play. Drag, or tap a card and tap where it goes; double tap sends a card to its foundation. XP from foundation cards, reveals and wins (more on Draw 3, with no help, with quick hands); 40 levels with titles; one skill point per level into Logic (hints), Volition (undos), Perception (peeks), Inland Empire (reshuffles), Empathy (+XP); ten Thoughts (achievements); stats and best times.
+
+## v36
+Games redesign: full-screen table, proper card faces (pips, court cards with skill portraits), skill dock with portraits, voices with portraits, new Games hub (level ring, skills/thoughts/record tabs), skills sheet in the table.
+
+## v37
+More games under Games (dropdown on the Games tab): The Five-Letter Case (Wordle), Minefield, Sudoku, 2048. Shared XP, levels and skills; four new thoughts. New files: js/games2.js, js/words.js.
+
+## v38
+Things Before You: new memories are saved under today's date automatically (no date picker; editing keeps the original date). Fixed a Volition transcript ("Nona" -> "No, no").
